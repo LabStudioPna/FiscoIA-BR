@@ -1,9 +1,11 @@
 /* FiscoIA Brasil PWA Service Worker v1.1 — Privacy-First LGPD + Resilient Precache (iOS/Android/PC) */
-const CACHE_NAME = 'fiscoia-br-v3-flag';
+const CACHE_NAME = 'fiscoia-br-tabs-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './agente-contador.html',
+  './tabs-scroll.css',
+  './tabs-scroll.js',
   './guia-completa.html',
   './terminos.html',
   './bento.css',
