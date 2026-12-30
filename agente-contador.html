@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FiscoIA Brasil: escritório fiscal com IA para contadores (CRC), escritórios contábeis e BPO financeiro. Lê XML NF-e/CT-e localmente (0 cota IA), extrai lotes de 50 DANFEs PDF em R$, cruza SPED C100/SIEG/Qive, simula Simples Nacional + Fator R + IBS/CBS e exporta para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.">
+<meta name="robots" content="index, follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob:; connect-src 'self' blob: https://vps-6064485-x.dattaweb.com https://accounts.google.com https://open.er-api.com https://brasilapi.com.br https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' https://accounts.google.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; base-uri 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="theme-color" content="#0A101C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FiscoIA Brasil">
+<title>FiscoIA Brasil — Escritório Fiscal com IA | NF-e XML, SPED, Simples Nacional e Reforma Tributária</title>
+<link rel="canonical" href="https://labstudiopna.github.io/FiscoIA-BR/agente-contador.html">
+<link rel="alternate" hreflang="pt-BR" href="https://labstudiopna.github.io/FiscoIA-BR/agente-contador.html">
+<link rel="alternate" hreflang="x-default" href="https://labstudiopna.github.io/FiscoIA-BR/agente-contador.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="FiscoIA Brasil">
+<meta property="og:url" content="https://labstudiopna.github.io/FiscoIA-BR/agente-contador.html">
+<meta property="og:title" content="FiscoIA Brasil — Escritório Fiscal com IA para Contadores">
+<meta property="og:description" content="XML NF-e local (0 IA), lotes de 50 PDFs, cruzamento SPED C100, simulador Simples/Fator R/IBS-CBS e pontes para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.">
+<meta property="og:image" content="https://labstudiopna.github.io/FiscoIA-BR/og-image.png">
+
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./agente.css">
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+</head>
+<body>
+<script>
+  (function() {
+    const savedTheme = localStorage.getItem('fiscoia_br_theme') || 'light';
+    if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  })();
+</script>
+
+<!-- ONBOARDING / LOGIN GOOGLE 1 CLIQUE + CHAVE PESSOAL -->
+<div id="onboarding">
+  <div class="onboarding-card">
+    <img src="./icon-192.png" alt="FiscoIA Brasil" style="width:54px;height:54px;border-radius:14px;display:block;margin:0 auto 14px;box-shadow:0 6px 20px rgba(16,185,129,.25);">
+    <div class="onboarding-title">Fisco<span style="color:var(--green)">IA</span> <span style="font-size:13px;vertical-align:middle;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.15);color:var(--green);font-weight:700;">BRASIL</span></div>
+    <div class="onboarding-sub">Escritório fiscal com IA para contadores (CRC), escritórios contábeis e BPO · RFB · SPED · NF-e XML · Reforma Tributária</div>
+
+    <div class="onboarding-features">
+      <div class="feature-pill">⚡ XML NF-e local (0 cota IA) + 50 PDFs</div>
+      <div class="feature-pill">🧾 ICMS 27 UFs · PIS/COFINS · IBS/CBS</div>
+      <div class="feature-pill">📁 Pastas CNPJ + Semáforo RBT12</div>
+      <div class="feature-pill">📤 Domínio · Questor · Alterdata · Conta Azul</div>
+    </div>
+
+    <div id="google-login-section" style="margin:18px 0 14px;padding:16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;text-align:center;">
+      <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:10px;">Passo 1 · Entre em 1 clique com sua conta Google (5 dias grátis sem cartão)</div>
+      <div id="google-signin-btn" style="display:flex;justify-content:center;min-height:44px;"></div>
+      <div id="google-user-badge" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--green);border-radius:10px;padding:10px 12px;text-align:left;">
+        <div>
+          <div id="google-user-name" style="font-weight:700;font-size:13px;color:var(--text);"></div>
+          <div id="google-user-email" style="font-size:11.5px;color:var(--text-dim);"></div>
+        </div>
+        <button type="button" onclick="cerrarSesionGoogle()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:7px;padding:5px 10px;font-size:11.5px;cursor:pointer;">Trocar</button>
+      </div>
+      <div id="google-trial-banner" style="display:none;margin-top:10px;font-size:12px;font-weight:600;color:var(--green);"></div>
+    </div>
+
+    <div id="paywall-box" style="display:none;margin:16px 0;padding:18px;background:rgba(245,158,11,.08);border:1.5px solid rgba(245,158,11,.5);border-radius:12px;text-align:center;">
+      <div id="paywall-icon" style="font-size:32px;margin-bottom:8px;">⏰</div>
+      <div id="paywall-titulo" style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;">Seu teste grátis terminou</div>
+      <div data-motivo-habilitacion id="paywall-detalle" style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">Escolha seu plano em reais (Pix ou Cartão) para continuar com até 1.000 consultas IA/mês + XML ilimitado.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <button type="button" id="brl-pay-trimestral" onclick="return window.iniciarPagoBRL(event, this, 'trimestral_447')" style="background:linear-gradient(135deg,#10B981,#059669);color:#03150E;border:none;border-radius:10px;padding:11px 10px;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.3;">⭐ Trimestral (3 meses)<br><span style="font-size:15px;">R$ 447</span> <small style="font-weight:700;">(R$ 149/mês · -R$ 144)</small></button>
+        <button type="button" id="brl-pay-mensual" onclick="return window.iniciarPagoBRL(event, this, 'mensual_197')" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--green);border-radius:10px;padding:11px 10px;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.3;">Plano Mensal<br><span style="font-size:15px;">R$ 197/mês</span> <small style="color:var(--text-dim);">sem fidelidade</small></button>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-dim);">Pagamento seguro em BRL (Pix ou Cartão) com ativação imediata e zero fidelidade.</div>
+    </div>
+
+    <div id="clave-section">
+      <label class="key-label" for="api-key-input">Passo 2 · Sua chave pessoal do FiscoIA (preenchida sozinha ao entrar com Google)</label>
+      <div class="key-input-wrap">
+        <input type="password" id="api-key-input" class="key-input" placeholder="FIA-XXXX-XXXX-XXXX-XXXX" oninput="clearError()" autocomplete="off">
+        <button type="button" class="key-toggle" onclick="toggleKeyVisibility()" title="Mostrar / ocultar chave">👁️</button>
+      </div>
+      <div class="key-hint">
+        <strong>Zero API keys:</strong> nunca precisa assinar API da Anthropic à parte.<br>
+        5 dias grátis (50 consultas + XML ilimitado) · Mensal R$ 197 · <strong>Trimestral R$ 447 (3 meses · -R$ 144)</strong>.
+      </div>
+
+      <div class="key-error" id="key-error">⚠️ Verifique se você entrou com Google e se a chave (<code>FIA-XXXX-...</code>) corresponde ao seu e-mail.</div>
+
+      <button class="enter-btn" id="enter-btn" onclick="tryEnter()">
+        <span id="enter-text">Validar chave e entrar →</span>
+      </button>
+    </div>
+
+    <div class="privacy-note">
+      🔒 <strong>Privacidade LGPD zero-logs:</strong> arquivos XML são lidos 100% no seu computador. PDFs enviados à IA trafegam criptografados por HTTPS via proxy privado para o Claude Haiku 4.5 <strong>sem gravação em disco nem logs</strong>. Nunca pedimos Certificado A1/A3.
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <img src="./icon-192.png" alt="FiscoIA Brasil" style="width:36px;height:36px;border-radius:10px;">
+    <div>
+      <div class="logo-text">Fisco<span style="color:var(--text)">IA</span> <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(16,185,129,.15);color:var(--green);vertical-align:middle;">BRASIL</span></div>
+      <div class="logo-sub">Escritório Fiscal RFB · SPED · NF-e</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="status-text">Agente ativo</span>
+    <a href="./guia-completa.html" target="_blank" rel="noopener" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border-strong);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">📖 Guia</a>
+    <button id="theme-toggle" onclick="toggleTheme()" title="Alternar tema claro/escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    <div class="key-indicator" onclick="changeKey()" title="Conta, chave pessoal e cota mensal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span id="key-display">Conta FiscoIA BR</span>
+    </div>
+    <button type="button" id="btn-header-pagar-brl" onclick="abrirModalPlanesBRL()" title="Ver planos em R$: R$ 197/mês ou R$ 447 / 3 meses" style="background:linear-gradient(135deg,#10B981,#059669);color:#03150E;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--sans);box-shadow:0 4px 12px rgba(16,185,129,0.28);">💳 Planos · R$ 197 · R$ 447</button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-panel="chat" onclick="switchTab('chat')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Chat Fiscal IA
+  </button>
+  <button class="tab" data-panel="archivos" onclick="switchTab('archivos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Notas e Lotes (XML)
+  </button>
+  <button class="tab" data-panel="graficos" onclick="switchTab('graficos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Gráficos
+  </button>
+  <button class="tab" data-panel="vencimientos" onclick="switchTab('vencimientos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendário &amp; Simulador <span class="tab-badge" id="venc-badge">0</span>
+  </button>
+  <button class="tab" data-panel="cotizaciones" onclick="switchTab('cotizaciones'); cargarCotizaciones()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Câmbio &amp; ICMS 27 UFs
+  </button>
+  <button class="tab" data-panel="clientes" onclick="switchTab('clientes'); mostrarPanelClientes()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes (CNPJ)
+  </button>
+  <button class="tab" data-panel="carpetas" onclick="switchTab('carpetas'); window.FiscoCarpetas && window.FiscoCarpetas.render()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Pastas CNPJ
+  </button>
+</div>
+
+<div id="upsell-80-banner" style="display:none;background:rgba(245,158,11,0.14);border-bottom:1px solid rgba(245,158,11,0.45);padding:9px 20px;font-size:13px;color:var(--text);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <span id="upsell-80-text">⚡ Você já usou mais de 80% das suas consultas IA neste período.</span>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button type="button" onclick="abrirModalPlanesBRL()" style="background:#F59E0B;color:#1F2937;border:none;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;">Ver planos (R$ 197/m · R$ 447/3m) →</button>
+    <button type="button" onclick="document.getElementById('upsell-80-banner').style.display='none'" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;">✕</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- 1. PANEL CHAT FISCAL IA BRASIL -->
+  <div class="panel active" id="panel-chat">
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg ai">
+        <div class="msg-avatar">BR</div>
+        <div class="msg-bubble">
+          <div class="label">// FiscoIA Brasil · Assistente Fiscal RFB · SEFAZ · SPED</div>
+          <p style="color:var(--text);">Olá! Sou seu assistente fiscal e contábil especializado na legislação brasileira. Posso ajudar seu escritório com:</p>
+          <ul style="margin:10px 0 10px 20px;color:var(--text-dim);font-size:13px;line-height:1.95;">
+            <li>Ler <strong>XMLs de NF-e, NFC-e e CT-e localmente (custo 0 de IA)</strong> ou analisar DANFEs PDF, NFS-e e recibos com ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, retenções (IRRF/PCC 4,65%/INSS) e <strong>IBS/CBS 2026</strong></li>
+            <li>Validar <strong>Chave de Acesso de 44 dígitos (Módulo 11)</strong> e <strong>QR Codes SEFAZ</strong> localmente no navegador</li>
+            <li>Simular <strong>Simples Nacional (Anexos I–V + Fator R 28%)</strong>, <strong>Lucro Presumido</strong>, <strong>Lucro Real</strong> e a transição da <strong>Reforma Tributária (LC 214/2025)</strong></li>
+            <li>Auditar <strong>SPED Fiscal (EFD-ICMS/IPI C100)</strong>, EFD-Contribuições, EFD-Reinf, eSocial, DCTFWeb/MIT e DIFAL nos 27 estados</li>
+            <li>Exportar direto para <strong>Excel, Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie e SPED C100</strong></li>
+          </ul>
+          <div style="margin:14px 0 10px;display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" onclick="probarNotaExemploBR()" style="background:linear-gradient(135deg,#10B981,#14B8A6);color:#052016;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">✨ Testar com NF-e brasileira de exemplo (1 clique)</button>
+            <button type="button" onclick="acaoRapidaEscritorio('whatsapp_das')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">💬 WhatsApp DAS / Guias</button>
+            <button type="button" onclick="acaoRapidaEscritorio('reforma_2026')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">🧾 Checklist Reforma IBS/CBS</button>
+            <button type="button" onclick="acaoRapidaEscritorio('fator_r')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">⚖️ Estratégia Fator R (28%)</button>
+            <button type="button" onclick="acaoRapidaEscritorio('defesa_rfb')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">📝 Minuta Defesa RFB / SEFAZ</button>
+          </div>
+          <div class="chips">
+            <span class="chip" onclick="sendChip('Como funciona o Fator R (28%) no Simples Nacional para migrar do Anexo V para o Anexo III na prática?')">Fator R 28%</span>
+            <span class="chip" onclick="sendChip('Quais retenções na fonte incidem em uma NFS-e de serviços entre PJs do Lucro Presumido/Real (IRRF 1,5%, CSRF/PCC 4,65%, INSS e ISS) e como lançar na EFD-Reinf R-4020?')">Retenções PCC 4,65%</span>
+            <span class="chip" onclick="sendChip('Explique como calcular o DIFAL (base dupla) e FCP em venda interestadual para não contribuinte conforme a LC 190/2022')">DIFAL + FCP</span>
+            <span class="chip" onclick="sendChip('Resumo prático do que muda para escritórios contábeis na Reforma Tributária (EC 132/2023 e LC 214/2025): IBS 0,1% e CBS 0,9% em 2026 e CBS plena em 2027')">Reforma IBS/CBS</span>
+            <span class="chip" onclick="sendChip('Principais erros que geram malha fiscal na DCTFWeb / MIT, eSocial e EFD-Reinf e como evitar multas')">Malha DCTFWeb / Reinf</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="file-preview" id="file-preview">
+        <span id="file-preview-name">nota.xml</span>
+        <button class="remove-file" onclick="removeAttachment()">✕</button>
+      </div>
+      <div id="chat-cliente-activo-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:12px;">
+        <span style="color:var(--text-dim);font-weight:600;white-space:nowrap;">📁 Somar à pasta:</span>
+        <select id="chat-cliente-activo-select" style="flex:1;min-width:180px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:12px;"></select>
+        <button type="button" id="chat-nueva-carpeta-btn" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;">+ Pasta CNPJ</button>
+        <button type="button" id="chat-ver-carpeta-btn" style="display:none;background:rgba(16,185,129,.16);color:#34D399;border:1px solid rgba(52,211,153,.4);border-radius:7px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">Abrir pasta →</button>
+      </div>
+      <div class="input-row">
+        <div class="input-attach" onclick="document.getElementById('chat-file-input').click()" title="Anexar XML NF-e (0 IA), DANFE PDF, foto de NFS-e, CSV ou Excel">📎</div>
+        <input type="file" id="chat-file-input" accept=".xml,.pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,.xls" onchange="handleChatAttachment(event)">
+        <textarea class="chat-input" id="chat-input" placeholder="Consulte sobre Simples Nacional, Lucro Presumido/Real, SPED, ICMS, IBS/CBS ou anexe XML / DANFE PDF..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PANEL NOTAS E LOTES (XML LOCAL 0 IA + 50 PDFs + PONTES BRASIL + CRUZAMENTO SPED/SIEG) -->
+  <div class="panel" id="panel-archivos">
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+      <div class="drop-icon">📄</div>
+      <div class="drop-title">Arraste XMLs NF-e/CT-e, DANFEs PDF ou planilhas Excel/CSV aqui</div>
+      <div class="drop-sub">XMLs são lidos 100% no navegador (custo 0 de IA) · PDFs/fotos até 10 MB por arquivo</div>
+      <input type="file" id="file-input" multiple accept=".xml,.pdf,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.webp" onchange="handleFiles(event)">
+    </div>
+
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" onclick="baixarModeloBrasil()" style="background:var(--green);color:#03150E;border:none;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">📥 Planilha Modelo Brasil (.xlsx)</button>
+      <button type="button" onclick="exportarMovimentosExcel()" style="background:#10B981;border:none;border-radius:8px;padding:10px 16px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--sans);">📊 Exportar Excel Consolidado</button>
+      <button type="button" onclick="exportarLotePuente('sped')" style="background:#2563EB;border:none;border-radius:8px;padding:10px 16px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--sans);">📤 Pré-Auditoria SPED C100 (.txt)</button>
+      <span style="font-size:12px;color:var(--text-dim);">Suba um Excel/CSV ou lote XML para atualizar o Painel Visual automaticamente</span>
+    </div>
+
+    <div id="files-section" style="display:none;margin-top:18px;">
+      <div class="section-title">Arquivos carregados</div>
+      <div class="file-list" id="file-list"></div>
+
+      <div id="analysis-section" style="display:none;margin-top:16px;">
+        <div class="section-title">Resumo fiscal detectado (BRL)</div>
+        <div class="analysis-grid">
+          <div class="analysis-card">
+            <div class="card-label">Volume / Base</div>
+            <div class="card-value" id="card-base">R$ 0,00</div>
+            <div class="card-sub">Acumulado carregado</div>
+          </div>
+          <div class="analysis-card">
+            <div class="card-label">ICMS + ISS</div>
+            <div class="card-value" id="card-icms">R$ 0,00</div>
+            <div class="card-sub">Estadual e Municipal</div>
+          </div>
+          <div class="analysis-card">
+            <div class="card-label">PIS/COFINS + Retenções</div>
+            <div class="card-value" style="color:var(--teal)" id="card-retencoes">R$ 0,00</div>
+            <div class="card-sub">IRRF · PCC 4,65% · INSS</div>
+          </div>
+          <div class="analysis-card">
+            <div class="card-label">Notas processadas</div>
+            <div class="card-value" id="facturas-count">0</div>
+            <div class="card-sub">Nesta sessão</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="analyze-btn" onclick="sendToChat('Analise os dados fiscais carregados nesta sessão e prepare um resumo executivo de apuração de ICMS, PIS/COFINS, ISS, retenções e pontos de atenção para o SPED e PGDAS-D.')">Auditar com IA →</button>
+          <button class="analyze-btn" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);" onclick="switchTab('graficos')">Ver nos gráficos →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARGA EM LOTE (ATÉ 50 NOTAS: XML 0 IA + DANFE PDF/FOTO) + PONTES ERPs BRASIL -->
+    <div style="margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">📦 Processamento em Lote (até 50 XMLs NF-e/CT-e, DANFEs PDF ou fotos)</div>
+          <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;"><strong>⚡ XMLs são lidos localmente sem gastar cota IA!</strong> PDFs/fotos usam o motor IA zero-logs → exporte em 1 clique para <strong>Domínio, Questor, Alterdata, Fortes, Conta Azul/Omie ou SPED C100</strong>.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="batch-libro-select" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:var(--sans);">
+            <option value="Entradas">📥 Notas de Entrada (Compras/Serviços Tomados)</option>
+            <option value="Saídas">📤 Notas de Saída (Vendas/Faturamento)</option>
+          </select>
+          <select id="batch-cliente-select" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;font-family:var(--sans);">
+            <option value="">— Cliente opcional —</option>
+          </select>
+          <button type="button" onclick="document.getElementById('batch-files-input').click()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">+ Escolher lote (XML/PDF/Foto)</button>
+          <input type="file" id="batch-files-input" multiple accept=".xml,.pdf,.png,.jpg,.jpeg,.webp" style="display:none" onchange="cargarArchivosLote(event)">
+        </div>
+      </div>
+
+      <div id="batch-dropzone" onclick="document.getElementById('batch-files-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--green)';" ondragleave="this.style.borderColor='var(--border)';" ondrop="handleBatchDrop(event)" style="border:2px dashed var(--border);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:var(--surface2);transition:border-color .15s;">
+        <div style="font-size:13.5px;font-weight:600;color:var(--text);" id="batch-queue-label">Arraste aqui até 50 notas fiscais brasileiras (XML NF-e/NFC-e/CT-e · DANFE PDF · Foto NFS-e)</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">Privacidade LGPD zero-logs: XMLs 100% locais (0 IA) · PDFs em memória sem gravação no servidor.</div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
+        <button type="button" id="btn-batch-run" onclick="procesarLoteNotas()" disabled style="background:var(--green);color:#052016;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans);">▶ Processar lote</button>
+        <button type="button" id="btn-batch-stop" onclick="detenerLoteFacturas()" style="display:none;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--sans);">⏹ Parar fila</button>
+        <button type="button" onclick="limpiarLoteFacturas()" style="background:var(--surface2);color:var(--text-dim);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;cursor:pointer;font-family:var(--sans);">Limpar lote</button>
+        <span id="batch-progress-text" style="font-size:12.5px;color:var(--teal);font-weight:600;"></span>
+      </div>
+
+      <div id="batch-progress-bar-wrap" style="display:none;margin-top:10px;height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;">
+        <div id="batch-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#1B3A6B,#10B981);transition:width .25s;"></div>
+      </div>
+
+      <div id="batch-results-wrap" style="display:none;margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div id="batch-totals-strip" style="font-size:13px;font-weight:600;color:var(--text);"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" onclick="exportarLoteExcel()" style="background:#10B981;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">📊 Excel</button>
+            <button type="button" onclick="exportarLotePuente('dominio')" style="background:#1B3A6B;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🔗 Domínio</button>
+            <button type="button" onclick="exportarLotePuente('questor')" style="background:#0F766E;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🔗 Questor</button>
+            <button type="button" onclick="exportarLotePuente('alterdata')" style="background:#6D28D9;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🔗 Alterdata</button>
+            <button type="button" onclick="exportarLotePuente('fortes')" style="background:#B45309;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🔗 Fortes</button>
+            <button type="button" onclick="exportarLotePuente('contaazul')" style="background:#0284C7;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🔗 Conta Azul/Omie</button>
+            <button type="button" onclick="exportarLotePuente('sped')" style="background:#2563EB;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">📤 SPED C100</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <thead>
+              <tr style="background:var(--surface2);color:var(--text-dim);text-align:left;">
+                <th style="padding:8px 10px;">Data</th>
+                <th style="padding:8px 10px;">Doc / CFOP</th>
+                <th style="padding:8px 10px;">Emitente &amp; CNPJ</th>
+                <th style="padding:8px 10px;">ICMS / ST</th>
+                <th style="padding:8px 10px;">PIS/COF/IPI/ISS</th>
+                <th style="padding:8px 10px;">IBS/CBS 2026</th>
+                <th style="padding:8px 10px;">Total R$</th>
+                <th style="padding:8px 10px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRUZAMENTO AUTOMÁTICO SPED C100 (.TXT) / SIEG / QIVE (ARQUIVEI) -->
+    <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">🔍 Cruzamento Automático SPED Fiscal (.txt Registro C100) / SIEG / Qive (Arquivei)</div>
+          <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;">Suba o arquivo <code>.txt</code> do SPED EFD-ICMS/IPI ou um CSV/Excel do SIEG/Qive/SEFAZ. Cruza instantaneamente contra seu lote sem gastar cota IA e aponta notas faltantes, duplicadas e diferenças de ICMS/Total.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" onclick="document.getElementById('sped-csv-input').click()" style="background:#2563EB;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">📂 Subir SPED .txt / CSV SIEG</button>
+          <input type="file" id="sped-csv-input" accept=".txt,.csv,.xlsx,.xls" style="display:none" onchange="processarCruzamentoSPED(event)">
+          <button type="button" id="btn-auditar-cruce-ia" onclick="auditarCruceConIA()" style="display:none;background:var(--green);color:#052016;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">🤖 Auditar divergências com IA</button>
+        </div>
+      </div>
+      <div id="sped-cruce-resumen" style="display:none;margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 3. PANEL GRÁFICOS (BRL) -->
+  <div class="panel" id="panel-graficos">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div class="section-title">Painel Visual Fiscal (R$)</div>
+      <div class="chart-controls">
+        <button class="chart-btn active" onclick="setChartPeriod('mensual', this)">Mensal</button>
+        <button class="chart-btn" onclick="setChartPeriod('trimestral', this)">Trimestral (Q1–Q4)</button>
+        <button class="chart-btn" onclick="setChartPeriod('anual', this)">Anual</button>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card full">
+        <div class="chart-card-title">// Evolução de Faturamento vs. Compras/Despesas (R$)</div>
+        <div class="chart-wrap tall"><canvas id="chart-ingresos"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">// Composição Tributária (ICMS · PIS/COFINS · ISS · IBS/CBS)</div>
+        <div class="chart-wrap"><canvas id="chart-iva"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">// Carga por Esfera (Federal · Estadual · Municipal)</div>
+        <div class="chart-wrap"><canvas id="chart-impuestos"></canvas></div>
+      </div>
+      <div class="chart-card full">
+        <div class="chart-card-title">// Retenções na Fonte Acumuladas (IRRF · CSRF/PCC 4,65% · INSS)</div>
+        <div class="chart-wrap"><canvas id="chart-retenciones"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PANEL CALENDÁRIO FISCAL RFB/SEFAZ + SIMULADOR SIMPLES / FATOR R / PRESUMIDO / REAL / IBS-CBS -->
+  <div class="panel" id="panel-vencimientos">
+    <div class="venc-header">
+      <div>
+        <div class="section-title" id="titulo-calendario-rfb">Calendário Fiscal Brasil · RFB · eSocial · SPED · Simples Nacional</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">Prazos oficiais: PGDAS-D/DAS, eSocial, EFD-Reinf, DCTFWeb/MIT, FGTS Digital, EFD-Contribuições, SPED Fiscal, IRPJ/CSLL, DEFIS, ECD e ECF</div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:12px;font-weight:600;color:var(--text-dim);">📊 ICMS + ISS ACUMULADO POR COMPETÊNCIA (das notas analisadas na sessão)</div>
+        <button onclick="limpiarAcumuladoTributos()" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--text-dim);cursor:pointer;font-family:var(--sans);white-space:nowrap;">🔄 Novo Cliente / Limpar</button>
+      </div>
+      <div id="panel-tributos-por-mes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;font-size:12px;color:var(--text-dim);">Analise notas no Chat ou em Lotes para ver ICMS/ISS acumulados por competência</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
+      <div style="background:rgba(239,68,68,0.1);border:1px solid var(--red);border-radius:12px;padding:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="font-size:18px;">🔴</span><div style="font-weight:700;color:var(--red);">URGENTE (≤ 10 dias)</div></div>
+        <div id="venc-urgentes" style="font-size:13px;line-height:1.6;color:var(--text);">Carregando...</div>
+      </div>
+      <div style="background:rgba(245,158,11,0.1);border:1px solid #F59E0B;border-radius:12px;padding:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="font-size:18px;">🟡</span><div style="font-weight:700;color:#D97706;">PRÓXIMOS (11–35 dias)</div></div>
+        <div id="venc-proximo" style="font-size:13px;line-height:1.6;color:var(--text);">Carregando...</div>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid var(--green);border-radius:12px;padding:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="font-size:18px;">🟢</span><div style="font-weight:700;color:var(--green);">PLANEJADOS (+35 dias)</div></div>
+        <div id="venc-aldia" style="font-size:13px;line-height:1.6;color:var(--text);">Carregando...</div>
+      </div>
+    </div>
+
+    <!-- SIMULADOR TRIBUTÁRIO BRASIL 2026: SIMPLES NACIONAL + FATOR R + PRESUMIDO + REAL + REFORMA IBS/CBS -->
+    <div style="margin-bottom:26px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;">
+      <div style="margin-bottom:14px;">
+        <div style="font-size:16px;font-weight:700;color:var(--text);">🧮 Simulador Tributário Brasil 2026 · Simples Nacional (Anexos I–V + Fator R) vs. Presumido vs. Real + Reforma IBS/CBS</div>
+        <div style="font-size:12.5px;color:var(--text-dim);margin-top:3px;">Calcula a Alíquota Efetiva exata do Simples Nacional, testa o <strong>Fator R (28%)</strong>, compara com Lucro Presumido e Lucro Real e projeta <strong>IBS + CBS (LC 214/2025)</strong>.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">Faturamento do mês (R$)</label>
+          <input id="sim-fat-mes" type="number" min="0" step="1000" value="45000" oninput="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">RBT12 — Receita 12m (R$)</label>
+          <input id="sim-rbt12" type="number" min="0" step="10000" value="540000" oninput="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">Folha + Pró-labore 12m (R$)</label>
+          <input id="sim-folha12" type="number" min="0" step="5000" value="160000" oninput="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">Atividade / Anexo Simples</label>
+          <select id="sim-anexo" onchange="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;">
+            <option value="V" selected>Anexo V — Serviços Intelectuais/TI (Fator R)</option>
+            <option value="III">Anexo III — Serviços Gerais</option>
+            <option value="I">Anexo I — Comércio</option>
+            <option value="II">Anexo II — Indústria</option>
+            <option value="IV">Anexo IV — Construção/Advocacia (CPP fora)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">Margem Lucro Real (%)</label>
+          <input id="sim-margem" type="number" min="1" max="80" step="1" value="18" oninput="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);">
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);margin-bottom:5px;">ISS Municipal / ICMS est. (%)</label>
+          <input id="sim-iss" type="number" min="2" max="20" step="0.5" value="5" oninput="calcularSimuladorBrasil()" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:var(--mono);">
+        </div>
+      </div>
+      <div id="sim-resultado-br" style="margin-top:14px;padding:16px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:13px;color:var(--text-dim);"></div>
+    </div>
+
+    <div style="padding-top:18px;border-top:1px solid var(--border);">
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;">📋 Próximos vencimentos RFB / SPED / Simples ordenados por data:</div>
+      <div class="venc-list" id="venc-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. PANEL CÂMBIO BRL + CALCULADORA DIFAL + TABELA ICMS 27 ESTADOS 2026 + RETENÇÕES -->
+  <div class="panel" id="panel-cotizaciones" style="flex-direction:column;padding:24px;gap:20px;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="section-title">Câmbio BRL (Referência PTAX), Calculadora DIFAL e Tabelas Brasil 2026</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="cotiz-hora">Atualizando...</div>
+      </div>
+      <button onclick="cargarCotizaciones()" style="background:var(--green);border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;color:#03150E;cursor:pointer;font-family:var(--sans);">🔄 Atualizar câmbio</button>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom:12px;">🇧🇷 Real (BRL) frente às principais moedas de faturamento internacional</div>
+      <div id="cotiz-brl-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;"></div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom:12px;">🔄 Conversor de Invoices Internacionais para Reais (CPC 02 / Câmbio)</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="number" id="conv-monto" placeholder="Valor da invoice" value="1000" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:13px;flex:1;min-width:120px;">
+          <select id="conv-moneda" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:13px;min-width:140px;">
+            <option value="USD">🇺🇸 USD (Dólar)</option>
+            <option value="EUR">🇪🇺 EUR (Euro)</option>
+            <option value="GBP">🇬🇧 GBP (Libra)</option>
+            <option value="ARS">🇦🇷 ARS (Peso Arg.)</option>
+            <option value="CNY">🇨🇳 CNY (Yuan)</option>
+            <option value="PYG">🇵🇾 PYG (Guarani)</option>
+            <option value="UYU">🇺🇾 UYU (Peso Urug.)</option>
+          </select>
+          <button onclick="convertirDivisaABRL()" style="background:var(--green);border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;color:#03150E;cursor:pointer;">Converter p/ R$</button>
+        </div>
+        <div id="conv-resultado" style="background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:14px;text-align:center;color:var(--text-dim);font-size:13px;">
+          Informe o valor de uma invoice em moeda estrangeira para converter para reais (BRL).
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULADORA DIFAL 2026 -->
+    <div>
+      <div class="section-title" style="margin-bottom:12px;">🚚 Calculadora de DIFAL + FCP (ICMS Interestadual 2026 · 27 UFs)</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">UF Origem</label>
+            <select id="difal-orig" onchange="calcularDIFAL()" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;"></select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">UF Destino</label>
+            <select id="difal-dest" onchange="calcularDIFAL()" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;"></select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">Valor da Operação (R$)</label>
+            <input type="number" id="difal-valor" value="10000" step="500" oninput="calcularDIFAL()" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;font-family:var(--mono);">
+          </div>
+          <div>
+            <label style="display:block;font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">Origem Mercadoria</label>
+            <select id="difal-imp" onchange="calcularDIFAL()" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;">
+              <option value="0">Nacional (7% ou 12%)</option>
+              <option value="1">Importada (Alíq. 4% · Res. SF 13/12)</option>
+            </select>
+          </div>
+        </div>
+        <div id="difal-resultado" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom:12px;">🇧🇷 Tabelas Fiscais Oficiais Brasil (2026–2027)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <select id="tipos-br-filtro" onchange="filtrarTabelasBrasil()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:13px;flex:1;min-width:220px;">
+          <option value="icms27">ICMS 2026 · Alíquotas Internas dos 27 Estados (26 UFs + DF + FCP)</option>
+          <option value="retencoes">Retenções na Fonte (IRRF · CSRF/PCC 4,65% · INSS · ISS)</option>
+          <option value="simples">Simples Nacional 2026 · Anexos I a V (Faixas Iniciais e Teto)</option>
+          <option value="reforma">Reforma Tributária (EC 132/2023 · LC 214/2025 · Cronograma 2026–2033)</option>
+        </select>
+      </div>
+      <div id="tipos-br-tabla" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- 6. PANEL PASTAS CNPJ -->
+  <div class="panel" id="panel-carpetas" style="padding:24px;overflow-y:auto;flex-direction:column;gap:16px;"></div>
+
+  <!-- 7. PANEL CLIENTES CRM + CONSULTA CNPJ BRASILAPI -->
+  <div class="panel" id="panel-clientes" style="padding:24px;overflow-y:auto;flex-direction:column;gap:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="section-title">👥 Carteira de Clientes (CNPJs do Escritório)</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="clientes-contador">0 clientes cadastrados</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="consultarCNPJRapido()" style="background:#2563EB;border:none;border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;font-family:var(--sans);">🔍 Buscar e Cadastrar por CNPJ</button>
+        <button onclick="mostrarFormularioNuevoCliente()" style="background:var(--green);border:none;border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:700;color:#03150E;cursor:pointer;font-family:var(--sans);">+ Novo Cliente Manual</button>
+      </div>
+    </div>
+
+    <div style="position:relative;">
+      <input type="text" id="clientes-buscar" placeholder="Buscar cliente por Razão Social, CNPJ, UF ou regime..." style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--text);" oninput="filtrarClientes(this.value)">
+      <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:14px;">🔍</span>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:260px;">
+      <div id="clientes-lista-container" style="flex:1;display:grid;gap:12px;"></div>
+
+      <div id="clientes-detalles" style="display:none;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <div class="section-title" id="detalle-nombre" style="font-size:18px;">Cliente</div>
+            <div style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="detalle-cnpj">CNPJ: ---</div>
+          </div>
+          <button onclick="cerrarDetallesCliente()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:20px;">✕</button>
+        </div>
+
+        <div style="background:var(--surface2);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div><span style="color:var(--text-dim);">E-mail:</span><br><strong id="detalle-email" style="color:var(--text);">---</strong></div>
+            <div><span style="color:var(--text-dim);">Telefone / WhatsApp:</span><br><strong id="detalle-telefono" style="color:var(--text);">---</strong></div>
+            <div><span style="color:var(--text-dim);">Regime Tributário:</span><br><strong id="detalle-regimen" style="color:var(--text);">---</strong></div>
+            <div><span style="color:var(--text-dim);">UF / CNAE / Endereço:</span><br><strong id="detalle-domicilio" style="color:var(--text);">---</strong></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+          <div style="background:rgba(16,185,129,0.1);border-radius:8px;padding:12px;text-align:center;">
+            <div style="font-size:12px;color:var(--text-dim);">Notas</div>
+            <div style="font-size:20px;font-weight:bold;color:var(--green);" id="detalle-total-analisis">0</div>
+          </div>
+          <div style="background:rgba(37,99,235,0.1);border-radius:8px;padding:12px;text-align:center;">
+            <div style="font-size:12px;color:var(--text-dim);">Volume R$</div>
+            <div style="font-size:18px;font-weight:bold;color:var(--blue);" id="detalle-monto">R$ 0,00</div>
+          </div>
+          <div style="background:rgba(245,158,11,0.1);border-radius:8px;padding:12px;text-align:center;">
+            <div style="font-size:12px;color:var(--text-dim);">Última nota</div>
+            <div style="font-size:16px;font-weight:bold;color:#F59E0B;" id="detalle-hace">Nunca</div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;text-transform:uppercase;">Últimas notas do cliente</div>
+          <div id="detalle-analisis" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          <button onclick="abrirCarpetaClienteActual()" style="background:var(--green);border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;color:#03150E;cursor:pointer;">📁 Abrir pasta CNPJ</button>
+          <button onclick="exportarClienteExcel()" style="background:var(--blue);border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;">📥 Exportar Excel</button>
+          <button onclick="exportarClientePDF()" style="background:#F59E0B;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;">📄 Relatório PDF</button>
+          <button onclick="editarClienteModal()" style="background:var(--text-dim);border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;">✏️ Editar</button>
+          <button onclick="eliminarClienteConConfirm()" style="background:var(--red);border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;">🗑️ Excluir</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:8px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="font-size:12.5px;color:var(--text-dim);">
+        <strong style="color:var(--text);">☁️ Backup Multi-PC / Equipe:</strong> exporte toda a carteira, pastas CNPJ e histórico em um único arquivo JSON para levar a outro computador ou compartilhar com auxiliares.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="exportarEscritorioCompleto()" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer;">📤 Exportar Escritório (.json)</button>
+        <button type="button" onclick="document.getElementById('import-escritorio-input').click()" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;">📥 Importar Escritório</button>
+        <input type="file" id="import-escritorio-input" accept=".json" style="display:none" onchange="importarEscritorioCompleto(event)">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================================
+// FISCOIA BRASIL v1.0 — MOTOR FISCAL BR, XML LOCAL 0 IA, AUTH GOOGLE & PONTES
+// ============================================================================
+const GOOGLE_CLIENT_ID = '770326349307-rv1uf77479oc8ejrsh3hmhkieqgous2o.apps.googleusercontent.com';
+const FISCOIA_BR_AUTH_WEBHOOK = 'https://vps-6064485-x.dattaweb.com/webhook/fiscoia-br-auth';
+const FISCOIA_BR_ESTADO_WEBHOOK = 'https://vps-6064485-x.dattaweb.com/webhook/fiscoia-br-estado';
+const FISCOIA_BR_PROXY_URL = 'https://vps-6064485-x.dattaweb.com/webhook/fiscoia-br-proxy';
+const FISCOIA_BR_CHECKOUT_URL = 'https://vps-6064485-x.dattaweb.com/webhook/fiscoia-br-crear-pago';
+
+const USER_STORAGE_KEY = 'fiscoia_br_user';
+const CODE_STORAGE_KEY = 'fiscoia_br_access_code';
+const CLIENTES_KEY = 'fiscoIA_BR_clientes';
+const HIST_KEY = 'fiscoIA_BR_analisisHistory';
+const ANALISIS_KEY = 'fiscoia_br_analisis_notas';
+
+const SYSTEM_PROMPT_BR = `Você é o FiscoIA Brasil, um assistente fiscal, tributário e contábil especialista na legislação brasileira (Receita Federal do Brasil - RFB, SEFAZ dos 27 estados, Prefeituras, SPED e Reforma Tributária). Você auxilia contadores (CRC), escritórios contábeis, BPO financeiro, MEIs e PMEs no Brasil.
+
+DOMÍNIO TÉCNICO OBRIGATÓRIO (BRASIL 2026–2027):
+- Órgãos e Sistemas: Receita Federal (RFB), e-CAC, PGDAS-D, SPED (EFD-ICMS/IPI, EFD-Contribuições, EFD-Reinf, ECD, ECF), eSocial, DCTFWeb + MIT (Módulo de Inclusão de Tributos), FGTS Digital, SEFAZ (26 UFs + DF), CONFAZ, Redesim e NFS-e Padrão Nacional.
+- Documentos Fiscais Eletrônicos: NF-e (Mod. 55), NFC-e (Mod. 65), CT-e (Mod. 57), MDF-e (Mod. 58), NFS-e, Chave de Acesso (44 dígitos), DANFE, CFOP, NCM, CEST, CST e CSOSN.
+- Regimes Tributários:
+  * MEI (limite R$ 81.000/ano, DAS-MEI, DASN-SIMEI).
+  * Simples Nacional (LC 123/2006): Anexos I, II, III, IV e V, cálculo da Alíquota Efetiva ((RBT12 × Alíq - PD) / RBT12), Fator R (≥ 28% migra Anexo V para Anexo III), Sublimite estadual ICMS/ISS de R$ 3,6 milhões e teto de R$ 4,8 milhões, DEFIS, monofásicos PIS/COFINS e ICMS-ST.
+  * Lucro Presumido: presunção IRPJ (8% comércio/indústria, 16% transporte/serviços menores, 32% serviços), CSLL (12% ou 32%), IRPJ 15% + adicional 10% sobre lucro presumido > R$ 20.000/mês (R$ 60.000/trimestre), CSLL 9%, PIS 0,65% + COFINS 3% cumulativos.
+  * Lucro Real: apuração trimestral ou anual (estimativa/balancete de redução), LALUR/LACS, PIS 1,65% + COFINS 7,6% não-cumulativos com créditos.
+- Tributos Estaduais/Municipais e Retenções: ICMS interno 2026 (17% a 23% + FCP), alíquotas interestaduais (4% importados, 7% Sul/Sudeste→N/NE/CO/ES, 12% demais), DIFAL (LC 190/2022 base dupla), ICMS-ST, ISS (2% a 5%, LC 116/2003), Retenções na Fonte (IRRF 1,5% ou 1%, CSRF/PCC 4,65% = PIS 0,65% + COFINS 3% + CSLL 1%, INSS 11% cessão de mão de obra, EFD-Reinf séries R-2000 e R-4000).
+- Reforma Tributária do Consumo (EC 132/2023, LC 214/2025 e LC 227/2026): IBS, CBS e Imposto Seletivo (IS); 2026 ano-teste informativo (0,9% CBS + 0,1% IBS destacados em NF-e/NFS-e); 2027 entrada plena da CBS extinguindo PIS/COFINS; 2029–2032 transição ICMS/ISS → IBS; 2033 vigência plena; impacto para empresas do Simples Nacional (opção por recolher IBS/CBS por fora para transferir crédito B2B).
+
+LEITURA DE DOCUMENTOS:
+Você lê PDFs e fotos de DANFEs, NFS-e, boletos, DARFs e extratos. Extraia sempre: Data de emissão, Modelo/Número/Série, Chave 44 dígitos (se visível), Emitente e CNPJ, UF, CFOP, Base de Cálculo (R$), ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, Retenções (IRRF/PCC/INSS), IBS/CBS (se destacado), Valor Total (R$) e conferência aritmética.
+
+ESTILO DE RESPOSTA:
+- Escreva sempre em português do Brasil claro, técnico e natural (nunca misture espanhol).
+- Valores no padrão brasileiro: R$ 1.234,56.
+- Estrutura objetiva: 1) Resumo direto ou tabela fiscal, 2) Conferências RFB/SEFAZ/SPED/Reforma, 3) Próximo passo prático para o contador.
+- Cite a base legal pertinente (LC 123/2006, LC 116/2003, LC 190/2022, LC 214/2025, CPCs) e lembre brevemente quando cabível que a validação final compete ao contador (CRC).`;
+
+let USER_API_KEY = '';
+let conversationHistory = [];
+let attachedFile = null;
+let attachedFileBase64 = null;
+let attachedFileType = null;
+let uploadedFiles = [];
+let charts = {};
+let currentPeriod = 'mensual';
+let datosReales = null;
+let ultimaRespuestaIA = '';
+let ultimoArchivoAnalizado = null;
+let analisisAcumulados = [];
+let clienteSeleccionadoId = null;
+
+let fiscoBatchQueue = [];
+let fiscoBatchResults = [];
+let fiscoBatchCancel = false;
+let fiscoSpedRows = [];
+let fiscoUltimoCruce = null;
+let cotacoesBRL = { USD: 5.85, EUR: 6.32, GBP: 7.42, ARS: 0.0052, CNY: 0.81, PYG: 0.00075, UYU: 0.14 };
+
+// Tabela oficial ICMS interno 2026 dos 27 estados (26 UFs + DF) com FCP
+const ICMS_27_UFS = [
+  { uf: 'AC', nome: 'Acre', regiao: 'N', aliq: 19, fcp: 0 },
+  { uf: 'AL', nome: 'Alagoas', regiao: 'NE', aliq: 19, fcp: 1 },
+  { uf: 'AM', nome: 'Amazonas', regiao: 'N', aliq: 20, fcp: 0 },
+  { uf: 'AP', nome: 'Amapá', regiao: 'N', aliq: 18, fcp: 0 },
+  { uf: 'BA', nome: 'Bahia', regiao: 'NE', aliq: 20.5, fcp: 0 },
+  { uf: 'CE', nome: 'Ceará', regiao: 'NE', aliq: 20, fcp: 0 },
+  { uf: 'DF', nome: 'Distrito Federal', regiao: 'CO', aliq: 20, fcp: 0 },
+  { uf: 'ES', nome: 'Espírito Santo', regiao: 'ES', aliq: 17, fcp: 0 },
+  { uf: 'GO', nome: 'Goiás', regiao: 'CO', aliq: 19, fcp: 0 },
+  { uf: 'MA', nome: 'Maranhão', regiao: 'NE', aliq: 23, fcp: 0 },
+  { uf: 'MG', nome: 'Minas Gerais', regiao: 'SE', aliq: 18, fcp: 0 },
+  { uf: 'MS', nome: 'Mato Grosso do Sul', regiao: 'CO', aliq: 17, fcp: 0 },
+  { uf: 'MT', nome: 'Mato Grosso', regiao: 'CO', aliq: 17, fcp: 0 },
+  { uf: 'PA', nome: 'Pará', regiao: 'N', aliq: 19, fcp: 0 },
+  { uf: 'PB', nome: 'Paraíba', regiao: 'NE', aliq: 20, fcp: 0 },
+  { uf: 'PE', nome: 'Pernambuco', regiao: 'NE', aliq: 20.5, fcp: 0 },
+  { uf: 'PI', nome: 'Piauí', regiao: 'NE', aliq: 22.5, fcp: 0 },
+  { uf: 'PR', nome: 'Paraná', regiao: 'S', aliq: 19.5, fcp: 0 },
+  { uf: 'RJ', nome: 'Rio de Janeiro', regiao: 'SE', aliq: 20, fcp: 2 },
+  { uf: 'RN', nome: 'Rio Grande do Norte', regiao: 'NE', aliq: 20, fcp: 0 },
+  { uf: 'RO', nome: 'Rondônia', regiao: 'N', aliq: 19.5, fcp: 0 },
+  { uf: 'RR', nome: 'Roraima', regiao: 'N', aliq: 20, fcp: 0 },
+  { uf: 'RS', nome: 'Rio Grande do Sul', regiao: 'S', aliq: 17, fcp: 0 },
+  { uf: 'SC', nome: 'Santa Catarina', regiao: 'S', aliq: 17, fcp: 0 },
+  { uf: 'SE', nome: 'Sergipe', regiao: 'NE', aliq: 19, fcp: 1 },
+  { uf: 'SP', nome: 'São Paulo', regiao: 'SE', aliq: 18, fcp: 0 },
+  { uf: 'TO', nome: 'Tocantins', regiao: 'N', aliq: 20, fcp: 0 }
+];
+
+// Tabelas oficiais do Simples Nacional (LC 123/2006 — Anexos I a V)
+const SIMPLES_ANEXOS = {
+  I: [
+    { max: 180000, aliq: 4.0, pd: 0 }, { max: 360000, aliq: 7.3, pd: 5940 },
+    { max: 720000, aliq: 9.5, pd: 13860 }, { max: 1800000, aliq: 10.7, pd: 22500 },
+    { max: 3600000, aliq: 14.3, pd: 87300 }, { max: 4800000, aliq: 19.0, pd: 378000 }
+  ],
+  II: [
+    { max: 180000, aliq: 4.5, pd: 0 }, { max: 360000, aliq: 7.8, pd: 5940 },
+    { max: 720000, aliq: 10.0, pd: 13860 }, { max: 1800000, aliq: 11.2, pd: 22500 },
+    { max: 3600000, aliq: 14.7, pd: 85500 }, { max: 4800000, aliq: 30.0, pd: 720000 }
+  ],
+  III: [
+    { max: 180000, aliq: 6.0, pd: 0 }, { max: 360000, aliq: 11.2, pd: 9360 },
+    { max: 720000, aliq: 13.5, pd: 17640 }, { max: 1800000, aliq: 16.0, pd: 35640 },
+    { max: 3600000, aliq: 21.0, pd: 125640 }, { max: 4800000, aliq: 33.0, pd: 648000 }
+  ],
+  IV: [
+    { max: 180000, aliq: 4.5, pd: 0 }, { max: 360000, aliq: 9.0, pd: 8100 },
+    { max: 720000, aliq: 10.2, pd: 12420 }, { max: 1800000, aliq: 14.0, pd: 39780 },
+    { max: 3600000, aliq: 22.0, pd: 183780 }, { max: 4800000, aliq: 33.0, pd: 828000 }
+  ],
+  V: [
+    { max: 180000, aliq: 15.5, pd: 0 }, { max: 360000, aliq: 18.0, pd: 4500 },
+    { max: 720000, aliq: 19.5, pd: 9900 }, { max: 1800000, aliq: 20.5, pd: 17100 },
+    { max: 3600000, aliq: 23.0, pd: 62100 }, { max: 4800000, aliq: 30.5, pd: 540000 }
+  ]
+};
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function fmtBRL(n) {
+  return 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function parsearNumeroBR(val) {
+  if (typeof val === 'number' && !isNaN(val)) return val;
+  let s = String(val ?? '').trim().replace(/[R$\s]/g, '');
+  if (!s) return 0;
+  if (s.includes(',') && s.includes('.')) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.includes(',')) {
+    s = s.replace(',', '.');
+  }
+  const n = Number(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function formatarCNPJ(c) {
+  const d = String(c || '').replace(/\D/g, '');
+  if (d.length === 14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+  if (d.length === 11) return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+  return String(c || '');
+}
+
+// === VALIDADOR OFICIAL DE CHAVE DE ACESSO NF-E / NFC-E / CT-E (44 DÍGITOS · MÓDULO 11) ===
+function validarChave44(chave) {
+  const d = String(chave || '').replace(/\D/g, '');
+  if (d.length !== 44) return { valida: false, motivo: 'Tamanho != 44' };
+  let soma = 0, peso = 2;
+  for (let i = 42; i >= 0; i--) {
+    soma += Number(d[i]) * peso;
+    peso = peso === 9 ? 2 : peso + 1;
+  }
+  const resto = soma % 11;
+  const dvCalc = (resto === 0 || resto === 1) ? 0 : (11 - resto);
+  const dvReal = Number(d[43]);
+  return {
+    valida: dvCalc === dvReal,
+    chave: d,
+    cUF: d.slice(0, 2),
+    aamm: d.slice(2, 6),
+    cnpj: formatarCNPJ(d.slice(6, 20)),
+    modelo: d.slice(20, 22),
+    serie: String(Number(d.slice(22, 25))),
+    numero: String(Number(d.slice(25, 34))),
+    dv: dvReal
+  };
+}
+
+// === PARSER NATIVO 100% LOCAL DE XML NF-E / NFC-E / CT-E (CUSTO ZERO DE IA!) ===
+function parsearXMLFiscalBR(xmlText, fileName, libro) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('XML malformado ou inválido');
+
+  const tagVal = (parent, name) => {
+    if (!parent) return '';
+    const el = parent.getElementsByTagNameNS('*', name)[0] || parent.getElementsByTagName(name)[0];
+    return el ? String(el.textContent || '').trim() : '';
+  };
+
+  const isCTe = Boolean(doc.getElementsByTagNameNS('*', 'infCte')[0]);
+  const inf = doc.getElementsByTagNameNS('*', isCTe ? 'infCte' : 'infNFe')[0] || doc.documentElement;
+  const idAttr = (inf && inf.getAttribute('Id')) || '';
+  let chave = idAttr.replace(/\D/g, '');
+  if (chave.length !== 44) chave = tagVal(doc, 'chNFe') || tagVal(doc, 'chCTe') || '';
+  const chk = validarChave44(chave);
+
+  const ide = doc.getElementsByTagNameNS('*', 'ide')[0];
+  const emit = doc.getElementsByTagNameNS('*', 'emit')[0];
+  const icmsTot = doc.getElementsByTagNameNS('*', 'ICMSTot')[0];
+  const ibsTot = doc.getElementsByTagNameNS('*', 'IBSCBSTot')[0];
+  const vPrest = doc.getElementsByTagNameNS('*', 'vPrest')[0];
+  const imp = doc.getElementsByTagNameNS('*', 'imp')[0];
+
+  const dhEmi = tagVal(ide, 'dhEmi') || tagVal(ide, 'dEmi');
+  let fecha = new Date().toLocaleDateString('pt-BR');
+  const dm = dhEmi.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dm) fecha = `${dm[3]}/${dm[2]}/${dm[1]}`;
+
+  const mod = tagVal(ide, 'mod') || (isCTe ? '57' : '55');
+  const tipo = mod === '65' ? 'NFC-e (65)' : mod === '57' ? 'CT-e (57)' : 'NF-e (55)';
+  const serie = tagVal(ide, 'serie') || '1';
+  const numero = tagVal(ide, 'nNF') || tagVal(ide, 'nCT') || chk.numero || '';
+  const emisor = tagVal(emit, 'xNome') || tagVal(emit, 'xFant') || fileName;
+  const cnpj = formatarCNPJ(tagVal(emit, 'CNPJ') || tagVal(emit, 'CPF') || chk.cnpj);
+  const uf = tagVal(emit, 'UF') || '';
+  const cfop = tagVal(doc, 'CFOP') || '';
+  const natOp = tagVal(ide, 'natOp') || '';
+
+  const base = Number(tagVal(icmsTot, 'vBC') || tagVal(imp, 'vBC') || tagVal(vPrest, 'vTPrest') || 0);
+  const icms = Number(tagVal(icmsTot, 'vICMS') || tagVal(imp, 'vICMS') || 0);
+  const icmsSt = Number(tagVal(icmsTot, 'vST') || 0);
+  const ipi = Number(tagVal(icmsTot, 'vIPI') || 0);
+  const pis = Number(tagVal(icmsTot, 'vPIS') || 0);
+  const cofins = Number(tagVal(icmsTot, 'vCOFINS') || 0);
+  const iss = Number(tagVal(doc, 'vISS') || 0);
+  const retTot = Number(tagVal(doc, 'vRetPIS') || 0) + Number(tagVal(doc, 'vRetCOFINS') || 0) + Number(tagVal(doc, 'vRetCSLL') || 0) + Number(tagVal(doc, 'vIRRF') || 0) + Number(tagVal(doc, 'vRetPrev') || 0);
+  const ibsCbs = Number(tagVal(ibsTot, 'vIBS') || 0) + Number(tagVal(ibsTot, 'vCBS') || 0);
+  const total = Number(tagVal(icmsTot, 'vNF') || tagVal(vPrest, 'vTPrest') || base);
+
+  return {
+    archivo: fileName,
+    libro: libro || (tagVal(ide, 'tpNF') === '0' ? 'Entradas' : 'Saídas'),
+    origem: 'XML Local (0 IA)',
+    fecha,
+    tipo,
+    serie,
+    numero,
+    chaveAcesso: chave,
+    chaveValida: chk.valida,
+    emisor,
+    cnpj,
+    uf,
+    cfop,
+    concepto: natOp || tipo,
+    base,
+    icms,
+    icmsSt,
+    ipi,
+    pisCofins: Number((pis + cofins).toFixed(2)),
+    iss,
+    retencoes: Number(retTot.toFixed(2)),
+    ibsCbs: Number(ibsCbs.toFixed(2)),
+    total,
+    observaciones: chk.valida ? 'XML lido localmente · Chave 44d DV OK' : 'XML lido localmente',
+    error: null
+  };
+}
+
+// === TEMA CLARO / OSCURO ===
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('fiscoia_br_theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('fiscoia_br_theme', 'light');
+  }
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.innerHTML = theme === 'dark'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+}
+function toggleTheme() { applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+
+// === SESSÃO GOOGLE + CHAVE PESSOAL + HABILITAÇÃO ===
+function obtenerSesionFiscoIA() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
+    if (raw && raw.email) return raw;
+  } catch (_) {}
+  return null;
+}
+
+function actualizarIndicadorCuenta(u) {
+  const el = document.getElementById('key-display');
+  if (!el || !u) return;
+  const plan = String(u.plan || 'gratis').toLowerCase();
+  const usadas = Number(u.usadasMesActual || 0);
+  const limite = Number(u.limiteMensual || (plan === 'gratis' ? 50 : 1000));
+  const dias = u.diasRestantes != null ? `${u.diasRestantes}d` : '';
+  el.textContent = `${(plan === 'gratis' || plan === 'trial') ? 'Teste' : 'Pro'} · ${usadas}/${limite}${dias ? ' (' + dias + ')' : ''}`;
+
+  const banner = document.getElementById('upsell-80-banner');
+  const txt = document.getElementById('upsell-80-text');
+  if (banner && limite > 0 && (usadas / limite) >= 0.8 && plan !== 'admin' && plan !== 'fundador') {
+    if (txt) txt.textContent = `⚡ Você usou ${usadas} de ${limite} consultas IA (${Math.round((usadas / limite) * 100)}%). Ative ou renove seu Plano Pro para continuar sem pausas.`;
+    banner.style.display = 'flex';
+  }
+}
+
+function toggleKeyVisibility() { const inp = document.getElementById('api-key-input'); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; }
+function clearError() { const e = document.getElementById('key-error'); if (e) e.classList.remove('visible'); }
+function mostrarErrorClave(msg) { const e = document.getElementById('key-error'); if (!e) return; e.textContent = '⚠️ ' + msg; e.classList.add('visible'); }
+
+function mostrarUsuarioLogueado(data) {
+  const btnC = document.getElementById('google-signin-btn');
+  const badge = document.getElementById('google-user-badge');
+  const nameEl = document.getElementById('google-user-name');
+  const emailEl = document.getElementById('google-user-email');
+  const trialEl = document.getElementById('google-trial-banner');
+  if (btnC) btnC.style.display = 'none';
+  if (badge) badge.style.display = 'flex';
+  if (nameEl) nameEl.textContent = data.nombre || data.email;
+  if (emailEl) emailEl.textContent = data.email;
+  if (trialEl && data.mensaje) { trialEl.textContent = '✓ ' + data.mensaje; trialEl.style.display = 'block'; }
+  if (data.codigoAcceso) {
+    USER_API_KEY = data.codigoAcceso;
+    localStorage.setItem(CODE_STORAGE_KEY, data.codigoAcceso);
+    const inp = document.getElementById('api-key-input');
+    if (inp) inp.value = data.codigoAcceso;
+  }
+  actualizarIndicadorCuenta(data);
+}
+
+function cerrarSesionGoogle() {
+  localStorage.removeItem(USER_STORAGE_KEY);
+  localStorage.removeItem(CODE_STORAGE_KEY);
+  USER_API_KEY = '';
+  document.getElementById('google-signin-btn').style.display = 'flex';
+  document.getElementById('google-user-badge').style.display = 'none';
+  document.getElementById('google-trial-banner').style.display = 'none';
+  document.getElementById('api-key-input').value = '';
+  inicializarGoogleLogin();
+}
+
+function changeKey() {
+  document.getElementById('onboarding').style.display = 'flex';
+  const u = obtenerSesionFiscoIA();
+  if (u) mostrarUsuarioLogueado(u);
+}
+
+function aplicarHabilitacion(datos) {
+  if (!datos) return;
+  const actual = obtenerSesionFiscoIA() || {};
+  const merged = { ...actual, ...datos };
+  if (merged.email) localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(merged));
+  actualizarIndicadorCuenta(merged);
+  const paywall = document.getElementById('paywall-box');
+  const detalle = document.getElementById('paywall-detalle');
+  const titulo = document.getElementById('paywall-titulo');
+  if (datos.acceso === false) {
+    if (paywall) paywall.style.display = 'block';
+    if (titulo) {
+      titulo.textContent = datos.motivo === 'limite_mensual_alcanzado'
+        ? 'Cota mensal de consultas atingida'
+        : datos.motivo === 'pago_vencido'
+          ? 'Sua assinatura venceu'
+          : 'Seu teste grátis de 5 dias terminou';
+    }
+    if (detalle && datos.mensaje) detalle.textContent = datos.mensaje;
+    document.getElementById('onboarding').style.display = 'flex';
+  } else if (paywall) {
+    paywall.style.display = 'none';
+  }
+}
+
+let _gsiRetries = 0;
+async function manejarLoginGoogle(response) {
+  const idToken = response && response.credential;
+  if (!idToken) return;
+  clearError();
+  const trialEl = document.getElementById('google-trial-banner');
+  if (trialEl) { trialEl.style.color = 'var(--green)'; trialEl.textContent = '⏳ Verificando sua conta Google...'; trialEl.style.display = 'block'; }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 16000);
+  try {
+    const res = await fetch(FISCOIA_BR_AUTH_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken, credential: idToken, product: 'FiscoIA-BR' }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false || !data.email) {
+      if (trialEl) { trialEl.style.display = 'none'; trialEl.textContent = ''; }
+      mostrarErrorClave(data.error || data.mensaje || 'Não foi possível validar sua conta Google. Tente novamente.');
+      return;
+    }
+    const userObj = {
+      email: data.email,
+      nombre: data.nombre || data.email,
+      plan: data.plan || 'gratis',
+      codigoAcceso: data.codigoAcceso || '',
+      acceso: data.acceso !== false,
+      motivo: data.motivo || (data.trialExpirado ? 'trial_vencido' : 'trial_activo'),
+      mensaje: data.mensaje || '',
+      trialExpirado: Boolean(data.trialExpirado),
+      diasRestantes: data.diasRestantes ?? 5,
+      usadasMesActual: data.usadasMesActual ?? 0,
+      limiteMensual: data.limiteMensual ?? ((data.plan === 'trial' || data.plan === 'gratis') ? 50 : 1000),
+      fechaVencimientoPago: data.fechaVencimientoPago || null,
+      verificadoEn: data.verificadoEn || new Date().toISOString()
+    };
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userObj));
+    if (userObj.codigoAcceso) { USER_API_KEY = userObj.codigoAcceso; localStorage.setItem(CODE_STORAGE_KEY, userObj.codigoAcceso); }
+    mostrarUsuarioLogueado(userObj);
+    aplicarHabilitacion(userObj);
+    if (userObj.acceso !== false && userObj.codigoAcceso) document.getElementById('onboarding').style.display = 'none';
+  } catch (err) {
+    clearTimeout(timer);
+    if (trialEl) { trialEl.style.display = 'none'; trialEl.textContent = ''; }
+    mostrarErrorClave(err && err.name === 'AbortError'
+      ? 'A verificação demorou demais. Confira sua conexão e tente novamente.'
+      : 'Erro de conexão com o servidor de acesso. Tente novamente.');
+  }
+}
+
+function inicializarGoogleLogin() {
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
+    if (_gsiRetries < 25) { _gsiRetries += 1; setTimeout(inicializarGoogleLogin, 350); }
+    else {
+      const btnContainer = document.getElementById('google-signin-btn');
+      if (btnContainer && !btnContainer.innerHTML.trim()) {
+        btnContainer.innerHTML = '<div style="font-size:12px;color:#F87171;">Não foi possível carregar o botão Google (verifique se há bloqueador de anúncios ativo e recarregue).</div>';
+      }
+    }
+    return;
+  }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: manejarLoginGoogle });
+  const btnContainer = document.getElementById('google-signin-btn');
+  if (btnContainer) {
+    btnContainer.innerHTML = '';
+    google.accounts.id.renderButton(btnContainer, { theme: 'outline', size: 'large', text: 'continue_with', locale: 'pt-BR', width: 300 });
+  }
+}
+
+async function tryEnter() {
+  const sesion = obtenerSesionFiscoIA();
+  const email = (sesion && sesion.email || '').trim().toLowerCase();
+  const clave = (document.getElementById('api-key-input')?.value || '').trim().toUpperCase();
+  if (!email) { mostrarErrorClave('Primeiro faça login com sua conta Google no Passo 1.'); return; }
+  if (!clave) { mostrarErrorClave('Digite sua chave pessoal do FiscoIA (formato FIA-XXXX-XXXX-XXXX-XXXX).'); return; }
+  const btn = document.getElementById('enter-btn');
+  const txt = document.getElementById('enter-text');
+  if (btn) btn.disabled = true;
+  if (txt) txt.textContent = 'Validando acesso...';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 14000);
+  try {
+    const resp = await fetch(FISCOIA_BR_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, codigoAcceso: clave, product: 'FiscoIA-BR', modo: 'validar' }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || data.ok === false || data.acceso === false) {
+      aplicarHabilitacion({ ...sesion, acceso: false, motivo: data.motivo, mensaje: data.error || data.mensaje });
+      mostrarErrorClave(data.error || data.mensaje || 'Chave inválida ou assinatura inativa.');
+      return;
+    }
+    const upd = { ...sesion, ...data, email, codigoAcceso: clave, acceso: true };
+    USER_API_KEY = clave;
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(upd));
+    localStorage.setItem(CODE_STORAGE_KEY, clave);
+    actualizarIndicadorCuenta(upd);
+    document.getElementById('onboarding').style.display = 'none';
+  } catch (_) {
+    clearTimeout(timer);
+    mostrarErrorClave('Não foi possível conectar para validar a chave.');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (txt) txt.textContent = 'Validar chave e entrar →';
+  }
+}
+
+async function revalidarUsuario() {
+  const sesion = obtenerSesionFiscoIA();
+  if (!sesion || !sesion.email || !sesion.codigoAcceso) return;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const resp = await fetch(FISCOIA_BR_ESTADO_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: sesion.email, codigoAcceso: sesion.codigoAcceso }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok && data && typeof data.acceso === 'boolean') aplicarHabilitacion({ ...sesion, ...data });
+  } catch (_) { clearTimeout(timer); }
+}
+
+// === TABS ===
+function switchTab(tabName) {
+  document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  document.getElementById('panel-' + tabName)?.classList.add('active');
+  document.querySelector(`[data-panel="${tabName}"]`)?.classList.add('active');
+
+  if (tabName === 'graficos') initCharts();
+  if (tabName === 'cotizaciones') { cargarCotizaciones(); poblarSelectsDIFAL(); calcularDIFAL(); filtrarTabelasBrasil(); }
+  if (tabName === 'vencimientos') { renderVencimientos(); calcularSimuladorBrasil(); }
+  if (tabName === 'carpetas' && window.FiscoCarpetas) window.FiscoCarpetas.render();
+  if (tabName === 'clientes') mostrarPanelClientes();
+}
+
+// === CHAT + EXEMPLO BRASIL + ATALHOS ===
+function probarNotaExemploBR() {
+  const promptExemplo = `Analise esta NF-e BRASILEIRA DE EXEMPLO (como se fosse um DANFE PDF recém-enviado) e entregue a conferência completa para escrituração (SPED / Domínio / Questor):
+
+Emitente: DISTRIBUIDORA PAULISTA DE COMPONENTES LTDA · CNPJ: 12.345.678/0001-95 · UF: SP · Regime: Lucro Presumido
+NF-e Modelo 55 · Nº 000.048.219 · Série 1 · Data de Emissão: 18/11/2026
+Chave de Acesso (44 dígitos): 35261112345678000195550010000482191004821914
+Destinatário: INDÚSTRIA METALÚRGICA PARANÁ LTDA · CNPJ: 07.884.120/0001-44 · UF: PR (Contribuinte ICMS)
+Natureza da Operação: Venda de mercadoria adquirida de terceiros · CFOP: 6102 · NCM: 8481.80.99
+Valores:
+- Valor dos Produtos / Base de Cálculo ICMS: R$ 14.500,00
+- ICMS Interestadual (12% SP → PR): R$ 1.740,00
+- IPI (5%): R$ 725,00
+- PIS (0,65%): R$ 94,25 · COFINS (3,00%): R$ 435,00
+- Destaque Reforma Tributária 2026 (LC 214/2025): CBS (0,9%) = R$ 130,50 | IBS (0,1%) = R$ 14,50 (informativo)
+- VALOR TOTAL DA NF-e: R$ 15.225,00
+
+Informe: 1) Tabela resumo pronta para escrituração (CFOP de entrada sugerido no PR, créditos de ICMS/PIS/COFINS se destinatário for Lucro Real), 2) Conferência de DIFAL ou ICMS-ST caso seja uso/consumo vs. revenda no PR (alíquota interna PR 19,5%), 3) Pontos de conferência no SPED EFD-ICMS/IPI (Registro C100/C190) e destaque IBS/CBS 2026.`;
+  sendChip(promptExemplo);
+}
+
+function acaoRapidaEscritorio(tipo) {
+  const prompts = {
+    whatsapp_das: 'Redija uma mensagem clara, objetiva e cordial em português do Brasil para enviar por WhatsApp a um cliente do Simples Nacional com as guias do mês (DAS PGDAS-D, FGTS Digital e DARF previdenciário DCTFWeb). Deixe marcadores [entre colchetes] para faturamento do mês, RBT12, alíquota efetiva, valor de cada guia e vencimento dia 20.',
+    reforma_2026: 'Monte um checklist prático e atualizado da Reforma Tributária (EC 132/2023 e LC 214/2025) para escritórios contábeis no Brasil: o que conferir nas notas em 2026 (CBS 0,9% + IBS 0,1% informativos), o que muda em 1º/01/2027 (extinção de PIS/COFINS pela CBS), cuidados com o Simples Nacional B2B (recolhimento por fora vs. por dentro) e plano de ação com os clientes.',
+    fator_r: 'Faça um roteiro consultivo prático para explicar a um cliente prestador de serviços (TI, engenharia, medicina, consultoria) como funciona o Fator R (28%) do Simples Nacional: fórmula Folha 12m ÷ RBT12, economia ao sair do Anexo V (15,5%) para o Anexo III (6%), cálculo do pró-labore ideal considerando INSS 11% + IRRF e cuidados no eSocial/DCTFWeb.',
+    defesa_rfb: 'Prepare uma minuta formal de esclarecimento técnico / impugnação administrativa à Receita Federal (ou SEFAZ estadual) para regularizar divergência de malha fiscal (PGDAS-D × NF-e emitidas ou DCTFWeb × EFD-Reinf). Inclua marcadores [entre colchetes] para CNPJ, número da intimação, competência, fundamentação legal e documentos anexos.'
+  };
+  if (prompts[tipo]) sendChip(prompts[tipo]);
+}
+
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function sendChip(text) { const inp = document.getElementById('chat-input'); if (inp) inp.value = text; sendMessage(); }
+function sendToChat(text) { switchTab('chat'); sendChip(text); }
+
+async function handleChatAttachment(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (/\.xml$/i.test(file.name)) {
+    try {
+      const txt = await file.text();
+      const row = parsearXMLFiscalBR(txt, file.name, 'Entradas');
+      analisisAcumulados.push(row);
+      guardarAnalisisNota(row);
+      if (window.FiscoCarpetas) window.FiscoCarpetas.autoRegistrarDesdeChat(row, file.name);
+      mostrarPainelXMLLocal(row);
+    } catch (err) {
+      appendMsg('ai', `⚠️ Não foi possível ler o XML "${file.name}": ${err.message}`);
+    }
+    event.target.value = '';
+    return;
+  }
+  if (/\.(xlsx|xls|csv)$/i.test(file.name)) { leerExcelYActualizarGraficos(file); return; }
+  processAttachment(file);
+}
+
+function mostrarPainelXMLLocal(r) {
+  const html = `
+    <div style="background:var(--surface2);border:1.5px solid var(--green);border-radius:10px;padding:14px 16px;margin-top:6px;font-size:13px;">
+      <div style="font-weight:700;color:var(--green);margin-bottom:8px;">⚡ XML ${escHtml(r.tipo)} lido 100% localmente (0 consulta IA consumida!)</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:var(--text);">
+        <span style="color:var(--text-dim);">Emitente:</span><span><strong>${escHtml(r.emisor)}</strong> (${escHtml(r.cnpj)} · ${escHtml(r.uf)})</span>
+        <span style="color:var(--text-dim);">Número / Data:</span><span>${escHtml(r.numero)} Série ${escHtml(r.serie)} · ${escHtml(r.fecha)} · CFOP ${escHtml(r.cfop || '-')}</span>
+        <span style="color:var(--text-dim);">Chave 44d:</span><span style="font-family:var(--mono);font-size:11.5px;word-break:break-all;">${escHtml(r.chaveAcesso || '-')} ${r.chaveValida ? '<strong style="color:var(--green);">✓ DV OK</strong>' : ''}</span>
+        <span style="color:var(--text-dim);">Impostos:</span><span>ICMS ${fmtBRL(r.icms)} · ST ${fmtBRL(r.icmsSt)} · IPI ${fmtBRL(r.ipi)} · PIS/COF ${fmtBRL(r.pisCofins)} · IBS/CBS ${fmtBRL(r.ibsCbs)}</span>
+        <span style="color:var(--text-dim);">Total da Nota:</span><span><strong style="color:var(--green);font-size:15px;">${fmtBRL(r.total)}</strong></span>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="sendChip('Audite esta nota fiscal brasileira já extraída do XML: ${escHtml(r.tipo)} nº ${escHtml(r.numero)}, Emitente ${escHtml(r.emisor)} (${escHtml(r.cnpj)}/${escHtml(r.uf)}), CFOP ${escHtml(r.cfop)}, Base ${fmtBRL(r.base)}, ICMS ${fmtBRL(r.icms)}, ICMS-ST ${fmtBRL(r.icmsSt)}, IPI ${fmtBRL(r.ipi)}, PIS/COFINS ${fmtBRL(r.pisCofins)}, IBS/CBS ${fmtBRL(r.ibsCbs)}, Total ${fmtBRL(r.total)}. Valide enquadramento, créditos e SPED C100.')" style="background:var(--navy);color:#fff;border:none;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">🤖 Auditar com IA (1 consulta)</button>
+      </div>
+    </div>`;
+  appendMsg('ai', `__LOCAL_PANEL__${html}`);
+}
+
+function processAttachment(file) {
+  attachedFile = file;
+  attachedFileType = file.type;
+  document.getElementById('file-preview-name').textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+  document.getElementById('file-preview').classList.add('visible');
+  const reader = new FileReader();
+  reader.onload = (e) => { attachedFileBase64 = String(e.target.result || '').split(',')[1]; };
+  reader.readAsDataURL(file);
+}
+
+function removeAttachment() {
+  attachedFile = null; attachedFileBase64 = null; attachedFileType = null;
+  document.getElementById('file-preview').classList.remove('visible');
+  document.getElementById('chat-file-input').value = '';
+}
+
+// === LEITURA LOCAL DE QR CODE SEFAZ (NFC-E / NF-E) ===
+function leerQRDeImagen(file) {
+  return new Promise((resolve) => {
+    if (typeof jsQR === 'undefined' || !file || !file.type.startsWith('image/')) { resolve(null); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    const limpiar = () => URL.revokeObjectURL(url);
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const res = jsQR(imageData.data, imageData.width, imageData.height);
+        limpiar();
+        resolve(res ? res.data : null);
+      } catch (_) { limpiar(); resolve(null); }
+    };
+    img.onerror = () => { limpiar(); resolve(null); };
+    img.src = url;
+  });
+}
+
+function parsearQRSEFAZ(textoQR) {
+  const mChave = String(textoQR || '').match(/(\d{44})/);
+  if (!mChave) return null;
+  const chk = validarChave44(mChave[1]);
+  return { urlOriginal: /^https?:\/\//i.test(textoQR) ? textoQR : 'https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx', ...chk };
+}
+
+function mostrarPainelQRSEFAZ(qr) {
+  const html = `
+    <div style="background:var(--surface2);border:1.5px solid var(--green);border-radius:10px;padding:14px 16px;margin-top:8px;font-size:13px;">
+      <div style="font-weight:700;color:var(--green);margin-bottom:8px;">✅ QR Code Fiscal SEFAZ detectado localmente (${qr.valida ? 'DV Módulo 11 OK' : 'Conferir DV'})</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;color:var(--text);">
+        <span style="color:var(--text-dim);">Chave 44d:</span><span style="font-family:var(--mono);font-size:11.5px;word-break:break-all;"><strong>${escHtml(qr.chave)}</strong></span>
+        <span style="color:var(--text-dim);">CNPJ Emitente:</span><span>${escHtml(qr.cnpj)}</span>
+        <span style="color:var(--text-dim);">Modelo / Série / Nº:</span><span>Mod. ${escHtml(qr.modelo)} · Série ${escHtml(qr.serie)} · Nº ${escHtml(qr.numero)}</span>
+      </div>
+      <a href="${escHtml(qr.urlOriginal)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--green);color:#03150E;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;font-size:12px;">🔎 Consultar na SEFAZ →</a>
+    </div>`;
+  appendMsg('ai', `__LOCAL_PANEL__${html}`);
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text && !attachedFile) return;
+
+  const sesion = obtenerSesionFiscoIA();
+  const email = (sesion && sesion.email || '').trim().toLowerCase();
+  const codigoAcceso = (sesion && sesion.codigoAcceso || USER_API_KEY || localStorage.getItem(CODE_STORAGE_KEY) || '').trim().toUpperCase();
+  if (!email || !codigoAcceso) { changeKey(); return; }
+
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+
+  if (attachedFile && !attachedFileBase64) {
+    await new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (e) => { attachedFileBase64 = String(e.target.result || '').split(',')[1]; resolve(); };
+      r.readAsDataURL(attachedFile);
+    });
+  }
+
+  const currentFile = attachedFile, currentB64 = attachedFileBase64, currentType = attachedFileType;
+  const fileName = currentFile ? currentFile.name : null;
+
+  appendMsg('user', text || `Analisar nota fiscal anexada: ${fileName}`, fileName);
+  input.value = ''; input.style.height = 'auto';
+  removeAttachment();
+
+  if (currentFile && currentFile.type.startsWith('image/')) {
+    const rawQr = await leerQRDeImagen(currentFile);
+    const parsedQr = rawQr ? parsearQRSEFAZ(rawQr) : null;
+    if (parsedQr) mostrarPainelQRSEFAZ(parsedQr);
+  }
+
+  const userContent = [];
+  if (currentFile && currentB64) {
+    const isPdf = currentType === 'application/pdf' || /\.pdf$/i.test(fileName || '');
+    userContent.push(isPdf
+      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: currentB64 } }
+      : { type: 'image', source: { type: 'base64', media_type: currentType || 'image/jpeg', data: currentB64 } });
+  }
+  userContent.push({ type: 'text', text: text || 'Analise esta nota fiscal brasileira: extraia Data, Modelo/Número/Série, Chave 44 dígitos, Emitente, CNPJ, UF, CFOP, Base, ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, Retenções (IRRF/PCC/INSS), IBS/CBS (se houver) e Valor Total em R$, com orientações de escrituração.' });
+
+  conversationHistory.push({ role: 'user', content: userContent });
+  if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
+
+  const typingId = appendTyping();
+  try {
+    const resp = await fetch(FISCOIA_BR_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email, codigoAcceso, product: 'FiscoIA-BR', modo: 'chat',
+        payload: { system: SYSTEM_PROMPT_BR, max_tokens: 2048, messages: conversationHistory }
+      })
+    });
+    const data = await resp.json();
+    removeTyping(typingId);
+
+    if (!resp.ok || data.ok === false) {
+      conversationHistory.pop();
+      if (['trial_vencido', 'pago_vencido', 'limite_mensual_alcanzado', 'cuenta_suspendida'].includes(data.motivo)) {
+        aplicarHabilitacion({ ...sesion, acceso: false, motivo: data.motivo, mensaje: data.error });
+      }
+      appendMsg('ai', `⚠️ ${data.error || 'Não foi possível concluir a consulta neste momento.'}`);
+      return;
+    }
+
+    if (data.uso) {
+      const upd = { ...sesion, usadasMesActual: data.uso.usadas, limiteMensual: data.uso.limite, plan: data.uso.plan || sesion.plan, diasRestantes: data.uso.diasRestantes ?? sesion.diasRestantes };
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(upd));
+      actualizarIndicadorCuenta(upd);
+    }
+
+    const reply = data.texto || (data.content && data.content[0] && data.content[0].text) || 'Sem resposta.';
+    conversationHistory.push({ role: 'assistant', content: reply });
+    ultimaRespuestaIA = reply;
+    ultimoArchivoAnalizado = fileName;
+    appendMsg('ai', reply, fileName, true);
+
+    const datos = extraerDatosDelAnalisisBR(reply);
+    if (datos && (datos.total > 0 || datos.icms > 0 || datos.iss > 0)) {
+      analisisAcumulados.push({ ...datos, archivo: fileName || 'Consulta_Chat' });
+      guardarAnalisisNota(datos);
+      if (window.FiscoCarpetas) window.FiscoCarpetas.autoRegistrarDesdeChat(datos, fileName);
+      const fc = document.getElementById('facturas-count');
+      if (fc) fc.textContent = String(analisisAcumulados.length);
+    }
+  } catch (_) {
+    removeTyping(typingId);
+    conversationHistory.pop();
+    appendMsg('ai', '⚠️ Erro de conexão com o servidor IA. Verifique sua internet e tente novamente.');
+  } finally { sendBtn.disabled = false; }
+}
+
+function formatMessage(text) {
+  let html = escHtml(text);
+  html = html.replace(/^###\s+(.+)$/gm, '<h4 style="margin:10px 0 6px;color:var(--green);font-size:14px;">$1</h4>');
+  html = html.replace(/^##\s+(.+)$/gm, '<h3 style="margin:12px 0 6px;color:var(--text);font-size:15px;">$1</h3>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/`([^`]+)`/g, '<code style="background:var(--surface2);padding:2px 5px;border-radius:4px;font-family:var(--mono);font-size:12px;">$1</code>');
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function appendMsg(role, text, fileName, withExportBtns = false) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if (role === 'ai' && String(text).startsWith('__LOCAL_PANEL__')) {
+    div.innerHTML = `<div class="msg-avatar">BR</div><div class="msg-bubble">${text.replace('__LOCAL_PANEL__', '')}</div>`;
+  } else {
+    const badge = fileName ? `<div style="font-size:11px;color:var(--green);margin-bottom:6px;font-family:var(--mono);">📎 ${escHtml(fileName)}</div>` : '';
+    const btns = (role === 'ai' && withExportBtns)
+      ? `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+          <button type="button" onclick="exportarAnalisisExcel()" style="background:var(--green);color:#03150E;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">📊 Exportar Excel</button>
+          <button type="button" onclick="exportarPDF()" style="background:var(--blue);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">📄 Baixar PDF</button>
+        </div>`
+      : '';
+    div.innerHTML = `<div class="msg-avatar">${role === 'user' ? 'VC' : 'BR'}</div><div class="msg-bubble">${badge}${formatMessage(text)}${btns}</div>`;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping() {
+  const id = 'typing-' + Date.now();
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.id = id; div.className = 'msg ai';
+  div.innerHTML = '<div class="msg-avatar">BR</div><div class="msg-bubble"><span style="color:var(--text-dim);font-style:italic;">Analisando conforme legislação RFB / SEFAZ / SPED...</span></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+
+function extraerDatosDelAnalisisBR(texto) {
+  const t = String(texto || '');
+  const findNum = (re) => { const m = t.match(re); return m ? parsearNumeroBR(m[1]) : 0; };
+  const fechaM = t.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+  const cnpjM = t.match(/(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})/);
+  const chaveM = t.match(/(\d{44})/);
+  const cfopM = t.match(/CFOP[^0-9]{0,6}(\d{4})/i);
+  const emisorM = t.match(/(?:Emitente|Fornecedor|Raz[ãa]o Social)[:\s*]+([^\n|·]{3,60})/i);
+  const base = findNum(/Base[^0-9R$]{0,20}R?\$?\s*([\d.,]+)/i);
+  const icms = findNum(/ICMS(?!-?ST)[^0-9R$]{0,25}R\$\s*([\d.,]+)/i);
+  const icmsSt = findNum(/ICMS-?ST[^0-9R$]{0,20}R\$\s*([\d.,]+)/i);
+  const ipi = findNum(/\bIPI\b[^0-9R$]{0,20}R\$\s*([\d.,]+)/i);
+  const iss = findNum(/\bISS\b[^0-9R$]{0,20}R\$\s*([\d.,]+)/i);
+  const ibsCbs = findNum(/(?:IBS|CBS)[^0-9R$]{0,20}R\$\s*([\d.,]+)/i);
+  const total = findNum(/(?:VALOR\s+TOTAL|TOTAL\s+DA\s+NF|TOTAL)[^0-9R$]{0,25}R\$\s*([\d.,]+)/i) || base;
+  return {
+    fecha: fechaM ? fechaM[1] : new Date().toLocaleDateString('pt-BR'),
+    emisor: emisorM ? emisorM[1].replace(/\*/g, '').trim() : 'Nota analisada',
+    cnpj: cnpjM ? formatarCNPJ(cnpjM[1]) : '',
+    chaveAcesso: chaveM ? chaveM[1] : '',
+    cfop: cfopM ? cfopM[1] : '',
+    tipo: /nfs-?e/i.test(t) ? 'NFS-e' : /ct-?e/i.test(t) ? 'CT-e (57)' : /nfc-?e/i.test(t) ? 'NFC-e (65)' : 'NF-e (55)',
+    base, icms, icmsSt, ipi, pisCofins: 0, iss, retencoes: 0, ibsCbs, total
+  };
+}
+
+function exportarAnalisisExcel() {
+  if (!ultimaRespuestaIA || typeof XLSX === 'undefined') return;
+  const d = extraerDatosDelAnalisisBR(ultimaRespuestaIA);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{
+    Data: d.fecha, Tipo: d.tipo, Emitente: d.emisor, CNPJ: d.cnpj, Chave_44d: d.chaveAcesso, CFOP: d.cfop,
+    Base_BRL: d.base, ICMS_BRL: d.icms, ICMS_ST_BRL: d.icmsSt, IPI_BRL: d.ipi, ISS_BRL: d.iss, IBS_CBS_BRL: d.ibsCbs, Total_BRL: d.total
+  }]), 'Nota_Fiscal_BR');
+  XLSX.writeFile(wb, `FiscoIA_BR_Analise_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+function exportarPDF() {
+  if (!ultimaRespuestaIA || !window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16); doc.text('FiscoIA Brasil — Parecer / Conferência Fiscal', 14, 18);
+  doc.setFontSize(10); doc.setTextColor(100);
+  doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')} · Zero-logs LGPD`, 14, 25);
+  doc.setTextColor(20); doc.setFontSize(10);
+  const lines = doc.splitTextToSize(ultimaRespuestaIA.replace(/\*\*/g, ''), 180);
+  doc.text(lines.slice(0, 48), 14, 34);
+  doc.save(`FiscoIA_BR_Parecer_${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+
+// === ARQUIVOS, PLANILHA MODELO BRASIL E LOTE DE 50 NOTAS ===
+function baixarModeloBrasil() {
+  if (typeof XLSX === 'undefined') { alert('Biblioteca Excel não disponível.'); return; }
+  const rows = [
+    { Data: '15/11/2026', Operacao: 'Entradas', Tipo: 'NF-e (55)', Serie: '1', Numero: '000048219', CNPJ: '12.345.678/0001-95', Emitente: 'Distribuidora Paulista Ltda', UF: 'SP', CFOP: '5102', Base_BRL: 14500, ICMS_BRL: 2610, ICMS_ST_BRL: 0, IPI_BRL: 0, PIS_COFINS_BRL: 529.25, ISS_BRL: 0, Retencoes_BRL: 0, IBS_CBS_BRL: 145, Total_BRL: 14500 },
+    { Data: '18/11/2026', Operacao: 'Saídas', Tipo: 'NFS-e', Serie: 'U', Numero: '000001094', CNPJ: '28.901.442/0001-10', Emitente: 'Consultoria Tech Sul Ltda', UF: 'PR', CFOP: '5933', Base_BRL: 8500, ICMS_BRL: 0, ICMS_ST_BRL: 0, IPI_BRL: 0, PIS_COFINS_BRL: 310.25, ISS_BRL: 425, Retencoes_BRL: 522.75, IBS_CBS_BRL: 85, Total_BRL: 8500 }
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Notas_Brasil');
+  XLSX.writeFile(wb, 'FiscoIA-BR-Planilha-Modelo-Notas.xlsx');
+}
+
+function handleDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').style.borderColor = 'var(--green)'; }
+function handleDragLeave() { document.getElementById('drop-zone').style.borderColor = 'var(--border)'; }
+function handleDrop(e) { e.preventDefault(); handleDragLeave(); if (e.dataTransfer.files.length) handleFiles({ target: { files: e.dataTransfer.files } }); }
+
+function handleFiles(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  const xmlFiles = files.filter((f) => /\.xml$/i.test(f.name));
+  if (xmlFiles.length) {
+    agregarArchivosAColaLote(xmlFiles);
+    procesarLoteNotas();
+  }
+  files.filter((f) => !/\.xml$/i.test(f.name)).forEach((f) => {
+    uploadedFiles.push(f);
+    if (/\.(xlsx|xls|csv)$/i.test(f.name)) leerExcelYActualizarGraficos(f);
+  });
+  document.getElementById('files-section').style.display = 'block';
+  document.getElementById('analysis-section').style.display = 'block';
+  document.getElementById('file-list').innerHTML = uploadedFiles.map((f, i) => `
+    <div class="file-item" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:10px;background:var(--surface2);margin-bottom:8px;">
+      <div><strong>📄 ${escHtml(f.name)}</strong> <span style="font-size:11.5px;color:var(--text-dim);">(${(f.size / 1024).toFixed(0)} KB)</span></div>
+      <button type="button" onclick="analyzeUploadedFile(${i})" style="background:var(--green);color:#03150E;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Analisar no Chat →</button>
+    </div>`).join('');
+}
+
+function analyzeUploadedFile(idx) {
+  const f = uploadedFiles[idx];
+  if (!f) return;
+  switchTab('chat');
+  processAttachment(f);
+  document.getElementById('chat-input').value = `Analise o documento "${f.name}" e faça o fechamento tributário brasileiro completo em R$.`;
+}
+
+function leerExcelYActualizarGraficos(file) {
+  if (typeof XLSX === 'undefined') return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      datosReales = rows;
+      let sumBase = 0, sumIcmsIss = 0, sumRet = 0;
+      rows.forEach((r) => {
+        sumBase += parsearNumeroBR(r.Total_BRL ?? r.Base_BRL ?? r.Total ?? 0);
+        sumIcmsIss += parsearNumeroBR(r.ICMS_BRL ?? r.ICMS ?? 0) + parsearNumeroBR(r.ISS_BRL ?? r.ISS ?? 0);
+        sumRet += parsearNumeroBR(r.PIS_COFINS_BRL ?? 0) + parsearNumeroBR(r.Retencoes_BRL ?? r.Retencoes ?? 0);
+      });
+      document.getElementById('files-section').style.display = 'block';
+      document.getElementById('analysis-section').style.display = 'block';
+      document.getElementById('card-base').textContent = fmtBRL(sumBase);
+      document.getElementById('card-icms').textContent = fmtBRL(sumIcmsIss);
+      document.getElementById('card-retencoes').textContent = fmtBRL(sumRet);
+      document.getElementById('facturas-count').textContent = String(rows.length);
+    } catch (_) {}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportarMovimentosExcel() {
+  const fuente = fiscoBatchResults.length ? fiscoBatchResults.filter((r) => !r.error) : (datosReales || []);
+  if (!fuente.length) { alert('Primeiro processe um lote de notas ou suba um Excel/CSV.'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fuente), 'Notas_Fiscais_BR');
+  XLSX.writeFile(wb, `FiscoIA_BR_Movimentos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+function handleBatchDrop(e) {
+  e.preventDefault();
+  document.getElementById('batch-dropzone').style.borderColor = 'var(--border)';
+  if (e.dataTransfer && e.dataTransfer.files.length) agregarArchivosAColaLote(Array.from(e.dataTransfer.files));
+}
+function cargarArchivosLote(e) {
+  const files = Array.from((e.target && e.target.files) || []);
+  if (files.length) agregarArchivosAColaLote(files);
+}
+function agregarArchivosAColaLote(files) {
+  const validos = files.filter((f) => f.size <= 10 * 1024 * 1024).slice(0, 50);
+  fiscoBatchQueue = fiscoBatchQueue.concat(validos);
+  const xmlCount = fiscoBatchQueue.filter((f) => /\.xml$/i.test(f.name)).length;
+  const iaCount = fiscoBatchQueue.length - xmlCount;
+  document.getElementById('batch-queue-label').textContent = `📦 ${fiscoBatchQueue.length} nota(s) na fila (${xmlCount} XML local 0 IA · ${iaCount} PDF/Foto IA)`;
+  document.getElementById('btn-batch-run').disabled = fiscoBatchQueue.length === 0;
+  if (window.FiscoCarpetas) window.FiscoCarpetas.syncSelectoresCliente();
+}
+function detenerLoteFacturas() { fiscoBatchCancel = true; }
+function limpiarLoteFacturas() {
+  fiscoBatchCancel = true; fiscoBatchQueue = []; fiscoBatchResults = [];
+  document.getElementById('batch-files-input').value = '';
+  document.getElementById('batch-queue-label').textContent = 'Arraste aqui até 50 notas fiscais brasileiras (XML NF-e/NFC-e/CT-e · DANFE PDF · Foto NFS-e)';
+  document.getElementById('btn-batch-run').disabled = true;
+  document.getElementById('batch-results-wrap').style.display = 'none';
+  document.getElementById('batch-progress-text').textContent = '';
+  document.getElementById('batch-progress-bar-wrap').style.display = 'none';
+}
+
+function archivoABase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+    r.onerror = () => reject(new Error('Erro ao ler arquivo'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function procesarLoteNotas() {
+  if (!fiscoBatchQueue.length) return;
+  const temPDFouFoto = fiscoBatchQueue.some((f) => !/\.xml$/i.test(f.name));
+  const sesion = obtenerSesionFiscoIA();
+  const email = (sesion && sesion.email || '').trim().toLowerCase();
+  const codigoAcceso = (sesion && sesion.codigoAcceso || USER_API_KEY || localStorage.getItem(CODE_STORAGE_KEY) || '').trim().toUpperCase();
+  if (temPDFouFoto && (!email || !codigoAcceso)) {
+    alert('Para processar PDFs/fotos via IA, faça login com Google primeiro. (XMLs funcionam localmente sem cota IA!)');
+    changeKey();
+    return;
+  }
+
+  fiscoBatchCancel = false;
+  const libro = document.getElementById('batch-libro-select')?.value || 'Entradas';
+  const btnRun = document.getElementById('btn-batch-run');
+  const btnStop = document.getElementById('btn-batch-stop');
+  const progTxt = document.getElementById('batch-progress-text');
+  const barWrap = document.getElementById('batch-progress-bar-wrap');
+  const bar = document.getElementById('batch-progress-bar');
+  const resWrap = document.getElementById('batch-results-wrap');
+
+  btnRun.disabled = true; btnStop.style.display = 'inline-block';
+  barWrap.style.display = 'block'; resWrap.style.display = 'block';
+
+  const totalCola = fiscoBatchQueue.length;
+  const systemBatchBR = `Você é um extrator fiscal brasileiro especialista em NF-e, NFC-e, NFS-e e CT-e.
+Retorne APENAS um JSON válido (sem markdown nem texto extra) com estas chaves exatas:
+{"fecha":"DD/MM/YYYY","tipo":"NF-e (55)","serie":"1","numero":"000001","chaveAcesso":"","emisor":"Razao Social","cnpj":"00.000.000/0001-00","uf":"SP","cfop":"5102","concepto":"Descricao breve","base":0,"icms":0,"icmsSt":0,"ipi":0,"pisCofins":0,"iss":0,"retencoes":0,"ibsCbs":0,"total":0,"observaciones":""}
+Use números decimais com ponto em BRL (R$). Se algum tributo não se aplicar, coloque 0.`;
+
+  for (let idx = 0; idx < totalCola; idx++) {
+    if (fiscoBatchCancel) { progTxt.textContent = `Fila pausada em ${idx} de ${totalCola}.`; break; }
+    const file = fiscoBatchQueue[idx];
+    progTxt.textContent = `Processando ${idx + 1} de ${totalCola}: ${file.name}...`;
+    bar.style.width = Math.round((idx / totalCola) * 100) + '%';
+
+    try {
+      if (/\.xml$/i.test(file.name)) {
+        const xmlText = await file.text();
+        const row = parsearXMLFiscalBR(xmlText, file.name, libro);
+        fiscoBatchResults.push(row);
+        guardarAnalisisNota(row);
+        if (window.FiscoCarpetas) window.FiscoCarpetas.autoRegistrarDesdeLote(row);
+      } else {
+        const b64 = await archivoABase64(file);
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const mediaBlock = isPdf
+          ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 } }
+          : { type: 'image', source: { type: 'base64', media_type: file.type || 'image/jpeg', data: b64 } };
+
+        const resp = await fetch(FISCOIA_BR_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email, codigoAcceso, product: 'FiscoIA-BR', modo: 'chat',
+            payload: {
+              system: systemBatchBR, max_tokens: 900, temperature: 0,
+              messages: [{ role: 'user', content: [mediaBlock, { type: 'text', text: 'Extraia os dados fiscais brasileiros desta nota em JSON estrito.' }] }]
+            }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.ok === false) {
+          if (['trial_vencido', 'pago_vencido', 'limite_mensual_alcanzado', 'cuenta_suspendida'].includes(data.motivo)) {
+            progTxt.textContent = `⚠️ Fila pausada: ${data.error || 'Cota ou período encerrado.'}`;
+            aplicarHabilitacion({ ...sesion, acceso: false, motivo: data.motivo, mensaje: data.error });
+            break;
+          }
+          fiscoBatchResults.push({ archivo: file.name, libro, error: data.error || 'Erro ao analisar', total: 0 });
+        } else {
+          if (data.uso) {
+            const upd = { ...sesion, usadasMesActual: data.uso.usadas, limiteMensual: data.uso.limite, plan: data.uso.plan || sesion.plan, diasRestantes: data.uso.diasRestantes ?? sesion.diasRestantes };
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(upd));
+            actualizarIndicadorCuenta(upd);
+          }
+          const raw = data.texto || (data.content && data.content[0] && data.content[0].text) || '';
+          const m = raw.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error('Resposta sem JSON legível');
+          const p = JSON.parse(m[0]);
+          const row = {
+            archivo: file.name, libro, origem: 'IA (PDF/Foto)',
+            fecha: p.fecha || new Date().toLocaleDateString('pt-BR'),
+            tipo: p.tipo || 'NF-e (55)', serie: String(p.serie || '1'), numero: String(p.numero || ''),
+            chaveAcesso: String(p.chaveAcesso || '').replace(/\D/g, ''),
+            emisor: p.emisor || file.name, cnpj: formatarCNPJ(p.cnpj || ''), uf: String(p.uf || '').toUpperCase(),
+            cfop: String(p.cfop || ''), concepto: p.concepto || '',
+            base: Number(p.base || 0), icms: Number(p.icms || 0), icmsSt: Number(p.icmsSt || 0),
+            ipi: Number(p.ipi || 0), pisCofins: Number(p.pisCofins || 0), iss: Number(p.iss || 0),
+            retencoes: Number(p.retencoes || 0), ibsCbs: Number(p.ibsCbs || 0), total: Number(p.total || 0),
+            observaciones: p.observaciones || '', error: null
+          };
+          fiscoBatchResults.push(row);
+          guardarAnalisisNota(row);
+          if (window.FiscoCarpetas) window.FiscoCarpetas.autoRegistrarDesdeLote(row);
+        }
+      }
+    } catch (err) {
+      fiscoBatchResults.push({ archivo: file.name, libro, error: err.message, total: 0 });
+    }
+    renderTablaLote();
+    bar.style.width = Math.round(((idx + 1) / totalCola) * 100) + '%';
+  }
+
+  fiscoBatchQueue = [];
+  document.getElementById('batch-files-input').value = '';
+  btnStop.style.display = 'none'; btnRun.disabled = true;
+  if (!fiscoBatchCancel) progTxt.textContent = `✅ Lote concluído: ${fiscoBatchResults.length} nota(s) processada(s).`;
+  document.getElementById('batch-queue-label').textContent = 'Arraste mais notas para somar ao lote ou exporte para seu ERP abaixo';
+}
+
+function renderTablaLote() {
+  const tbody = document.getElementById('batch-tbody');
+  const totalsEl = document.getElementById('batch-totals-strip');
+  if (!tbody) return;
+  const sumIcms = fiscoBatchResults.reduce((a, r) => a + Number(r.icms || 0), 0);
+  const sumIss = fiscoBatchResults.reduce((a, r) => a + Number(r.iss || 0), 0);
+  const sumIbs = fiscoBatchResults.reduce((a, r) => a + Number(r.ibsCbs || 0), 0);
+  const sumTot = fiscoBatchResults.reduce((a, r) => a + Number(r.total || 0), 0);
+  if (totalsEl) {
+    totalsEl.innerHTML = `Lote (${fiscoBatchResults.length}): ICMS <code>${fmtBRL(sumIcms)}</code> · ISS <code>${fmtBRL(sumIss)}</code> · IBS/CBS <code>${fmtBRL(sumIbs)}</code> · Total <code>${fmtBRL(sumTot)}</code>`;
+  }
+  tbody.innerHTML = fiscoBatchResults.map((r) => `
+    <tr style="border-top:1px solid var(--border);">
+      <td style="padding:8px 10px;">${escHtml(r.fecha || '—')}</td>
+      <td style="padding:8px 10px;"><strong>${escHtml(r.tipo || '')}</strong> ${escHtml(r.numero || '')}<br><span style="font-size:11px;color:var(--text-dim);font-family:var(--mono);">CFOP ${escHtml(r.cfop || '-')}</span></td>
+      <td style="padding:8px 10px;">${escHtml(r.emisor || r.archivo)}<br><span style="font-size:11px;color:var(--text-dim);font-family:var(--mono);">${escHtml(r.cnpj || '')} ${r.uf ? '(' + escHtml(r.uf) + ')' : ''}</span></td>
+      <td style="padding:8px 10px;font-family:var(--mono);">${fmtBRL(r.icms)}${r.icmsSt ? '<br><small>ST ' + fmtBRL(r.icmsSt) + '</small>' : ''}</td>
+      <td style="padding:8px 10px;font-family:var(--mono);">${fmtBRL(Number(r.pisCofins || 0) + Number(r.ipi || 0) + Number(r.iss || 0))}</td>
+      <td style="padding:8px 10px;font-family:var(--mono);">${fmtBRL(r.ibsCbs)}</td>
+      <td style="padding:8px 10px;font-family:var(--mono);font-weight:700;">${fmtBRL(r.total)}</td>
+      <td style="padding:8px 10px;">${r.error ? `<span style="color:var(--red);">❌ ${escHtml(r.error)}</span>` : `<span style="color:var(--green);">✓ ${escHtml(r.origem || 'OK')}</span>`}</td>
+    </tr>`).join('');
+}
+
+function exportarLoteExcel() {
+  if (!fiscoBatchResults.length || typeof XLSX === 'undefined') return;
+  const rows = fiscoBatchResults.map((r) => ({
+    Data: r.fecha || '', Operacao: r.libro || 'Entradas', Tipo: r.tipo || '', Serie: r.serie || '', Numero: r.numero || '',
+    Chave_44d: r.chaveAcesso || '', CNPJ: r.cnpj || '', Emitente: r.emisor || '', UF: r.uf || '', CFOP: r.cfop || '',
+    Base_BRL: Number(r.base || 0), ICMS_BRL: Number(r.icms || 0), ICMS_ST_BRL: Number(r.icmsSt || 0), IPI_BRL: Number(r.ipi || 0),
+    PIS_COFINS_BRL: Number(r.pisCofins || 0), ISS_BRL: Number(r.iss || 0), Retencoes_BRL: Number(r.retencoes || 0),
+    IBS_CBS_2026_BRL: Number(r.ibsCbs || 0), Total_BRL: Number(r.total || 0), Origem: r.origem || ''
+  }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Lote_Notas_BR');
+  XLSX.writeFile(wb, `FiscoIA_BR_Lote_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+function exportarLotePuente(formato) {
+  const okRows = fiscoBatchResults.filter((r) => !r.error);
+  if (!okRows.length) { alert('Processe primeiro um lote de notas (XML ou PDF) para exportar.'); return; }
+  const numBr = (v) => Number(v || 0).toFixed(2).replace('.', ',');
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  if (formato === 'sped') {
+    const linhas = ['|0000|019|0|FISCOIA_BR_PRE_AUDITORIA_SPED_C100|'];
+    okRows.forEach((r) => {
+      const indOper = (r.libro || 'Entradas').toLowerCase().includes('sa') ? '1' : '0';
+      const codMod = /65|nfc/i.test(r.tipo) ? '65' : /57|ct/i.test(r.tipo) ? '57' : '55';
+      const cnpj = String(r.cnpj || '').replace(/\D/g, '') || 'SEM_CNPJ';
+      const dt = String(r.fecha || '').replace(/\D/g, '').slice(0, 8);
+      linhas.push(`|C100|${indOper}|${indOper === '1' ? '0' : '1'}|${cnpj}|${codMod}|00|${r.serie || '1'}|${r.numero || '0'}|${r.chaveAcesso || ''}|${dt}|${dt}|${numBr(r.total)}|0|0,00|0,00|${numBr(r.base)}|9|0,00|0,00|0,00|${numBr(r.base)}|${numBr(r.icms)}|0,00|${numBr(r.icmsSt)}|${numBr(r.ipi)}|${numBr(r.pisCofins)}|0,00|0,00|0,00|`);
+    });
+    linhas.push(`|9999|${linhas.length + 1}|`);
+    const blob = new Blob([linhas.join('\r\n')], { type: 'text/plain;charset=utf-8;' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `FiscoIA_BR_SPED_C100_${hoy}.txt`; a.click(); URL.revokeObjectURL(a.href);
+    return;
+  }
+
+  let headers, mapRow, nombre;
+  if (formato === 'dominio') {
+    headers = ['DATA_EMISSAO', 'ENTRADA_SAIDA', 'MODELO', 'SERIE', 'NUMERO', 'CHAVE_NFE', 'CNPJ_PARTICIPANTE', 'RAZAO_SOCIAL', 'UF', 'CFOP', 'VALOR_CONTABIL', 'BASE_ICMS', 'VALOR_ICMS', 'ICMS_ST', 'VALOR_IPI', 'PIS_COFINS', 'VALOR_ISS', 'RETENCOES', 'IBS_CBS_2026'];
+    mapRow = (r) => [r.fecha, (r.libro || '').includes('Sa') ? 'S' : 'E', /65/.test(r.tipo) ? '65' : /57/.test(r.tipo) ? '57' : /NFS/i.test(r.tipo) ? 'NFS' : '55', r.serie, r.numero, r.chaveAcesso, r.cnpj, r.emisor, r.uf, r.cfop, numBr(r.total), numBr(r.base), numBr(r.icms), numBr(r.icmsSt), numBr(r.ipi), numBr(r.pisCofins), numBr(r.iss), numBr(r.retencoes), numBr(r.ibsCbs)];
+    nombre = `FiscoIA_BR_Dominio_${hoy}.csv`;
+  } else if (formato === 'questor') {
+    headers = ['TIPO_MOV', 'DOC_TIPO', 'SERIE', 'NUMERO', 'DATA', 'CNPJ_CPF', 'NOME_FORNECEDOR', 'CFOP', 'VL_TOTAL', 'VL_ICMS', 'VL_IPI', 'VL_PIS_COFINS', 'VL_ISS', 'VL_RETENCOES', 'CHAVE_44'];
+    mapRow = (r) => [r.libro, r.tipo, r.serie, r.numero, r.fecha, r.cnpj, r.emisor, r.cfop, numBr(r.total), numBr(r.icms), numBr(r.ipi), numBr(r.pisCofins), numBr(r.iss), numBr(r.retencoes), r.chaveAcesso];
+    nombre = `FiscoIA_BR_Questor_${hoy}.csv`;
+  } else if (formato === 'alterdata') {
+    headers = ['DT_DOC', 'IND_OPER', 'COD_MOD', 'SER', 'NUM_DOC', 'CNPJ', 'PARTICIPANTE', 'CFOP', 'VL_DOC', 'VL_BC_ICMS', 'VL_ICMS', 'VL_ICMS_ST', 'VL_IPI', 'VL_ISS', 'CHV_NFE'];
+    mapRow = (r) => [r.fecha, (r.libro || '').includes('Sa') ? '1' : '0', /57/.test(r.tipo) ? '57' : '55', r.serie, r.numero, r.cnpj, r.emisor, r.cfop, numBr(r.total), numBr(r.base), numBr(r.icms), numBr(r.icmsSt), numBr(r.ipi), numBr(r.iss), r.chaveAcesso];
+    nombre = `FiscoIA_BR_Alterdata_${hoy}.csv`;
+  } else if (formato === 'fortes') {
+    headers = ['Data', 'Operacao', 'Especie', 'Serie', 'Numero', 'CNPJ', 'RazaoSocial', 'UF', 'CFOP', 'ValorTotal', 'ICMS', 'ICMS_ST', 'IPI', 'PIS_COFINS', 'ISS', 'Retencoes', 'ChaveAcesso'];
+    mapRow = (r) => [r.fecha, r.libro, r.tipo, r.serie, r.numero, r.cnpj, r.emisor, r.uf, r.cfop, numBr(r.total), numBr(r.icms), numBr(r.icmsSt), numBr(r.ipi), numBr(r.pisCofins), numBr(r.iss), numBr(r.retencoes), r.chaveAcesso];
+    nombre = `FiscoIA_BR_Fortes_Contmatic_${hoy}.csv`;
+  } else {
+    headers = ['Data de Competência', 'Tipo', 'Descrição', 'Fornecedor / Cliente', 'CNPJ', 'Número NF', 'Valor Bruto (R$)', 'Impostos Destacados (R$)', 'Retenções (R$)', 'Valor Líquido (R$)'];
+    mapRow = (r) => {
+      const imp = Number(r.icms || 0) + Number(r.ipi || 0) + Number(r.pisCofins || 0) + Number(r.iss || 0);
+      return [r.fecha, (r.libro || '').includes('Sa') ? 'Receita' : 'Despesa', r.concepto || r.tipo, r.emisor, r.cnpj, r.numero, numBr(r.total), numBr(imp), numBr(r.retencoes), numBr(Math.max(0, Number(r.total || 0) - Number(r.retencoes || 0)))];
+    };
+    nombre = `FiscoIA_BR_ContaAzul_Omie_${hoy}.csv`;
+  }
+
+  const lines = [headers.join(';')].concat(okRows.map((r) => mapRow(r).map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// === CRUZAMENTO AUTOMÁTICO SPED EFD-ICMS/IPI (.TXT C100) / SIEG / QIVE ===
+function chaveNotaBR(chave44, cnpj, serie, nro) {
+  const c44 = String(chave44 || '').replace(/\D/g, '');
+  if (c44.length === 44) return c44;
+  return `${String(cnpj || '').replace(/\D/g, '')}|${String(serie || '1').trim()}|${String(nro || '').replace(/^0+/, '')}`;
+}
+
+async function processarCruzamentoSPED(e) {
+  const file = e.target && e.target.files && e.target.files[0];
+  if (!file) return;
+  const out = document.getElementById('sped-cruce-resumen');
+  out.style.display = 'block';
+  out.innerHTML = '<div style="color:var(--text-dim);font-size:13px;">Lendo SPED C100 / relatório SIEG-Qive...</div>';
+  try {
+    let rows = [];
+    if (/\.txt$/i.test(file.name)) {
+      const txt = await file.text();
+      txt.split(/\r?\n/).forEach((line) => {
+        if (!line.startsWith('|C100|')) return;
+        const p = line.split('|');
+        rows.push({
+          chave: String(p[9] || '').replace(/\D/g, ''),
+          cnpj: String(p[4] || '').replace(/\D/g, ''),
+          serie: p[7] || '1',
+          nro: p[8] || '',
+          total: parsearNumeroBR(p[12]),
+          icms: parsearNumeroBR(p[22])
+        });
+      });
+    } else if (/\.csv$/i.test(file.name)) {
+      const txt = await file.text();
+      const sep = (txt.split('\n')[0] || '').includes(';') ? ';' : ',';
+      const lines = txt.split(/\r?\n/).filter((l) => l.trim());
+      const parseL = (l) => l.split(sep).map((c) => c.replace(/^"|"$/g, '').trim());
+      const hdr = parseL(lines[0]).map((h) => h.toLowerCase());
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseL(lines[i]);
+        const o = {}; hdr.forEach((h, j) => { o[h] = cols[j] ?? ''; });
+        const pick = (keys) => { for (const k of Object.keys(o)) if (keys.some((pat) => k.includes(pat))) return o[k]; return ''; };
+        rows.push({
+          chave: String(pick(['chave', 'chv']) || '').replace(/\D/g, ''),
+          cnpj: String(pick(['cnpj', 'emit']) || '').replace(/\D/g, ''),
+          serie: String(pick(['serie', 'série']) || '1'),
+          nro: String(pick(['numero', 'número', 'num_doc', 'nf']) || ''),
+          total: parsearNumeroBR(pick(['total', 'vl_doc', 'valor'])),
+          icms: parsearNumeroBR(pick(['icms']))
+        });
+      }
+    } else if (typeof XLSX !== 'undefined') {
+      const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+      const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      rows = raw.map((r) => {
+        const o = {}; Object.keys(r).forEach((k) => { o[k.toLowerCase()] = r[k]; });
+        const pick = (keys) => { for (const k of Object.keys(o)) if (keys.some((pat) => k.includes(pat))) return o[k]; return ''; };
+        return {
+          chave: String(pick(['chave', 'chv']) || '').replace(/\D/g, ''),
+          cnpj: String(pick(['cnpj']) || '').replace(/\D/g, ''),
+          serie: String(pick(['serie', 'série']) || '1'),
+          nro: String(pick(['numero', 'número', 'nf']) || ''),
+          total: parsearNumeroBR(pick(['total', 'valor'])),
+          icms: parsearNumeroBR(pick(['icms']))
+        };
+      });
+    }
+
+    fiscoSpedRows = rows.filter((r) => r.chave || r.nro || r.total > 0);
+    const mapaSped = new Map(), dupSped = [];
+    fiscoSpedRows.forEach((r) => {
+      const k = chaveNotaBR(r.chave, r.cnpj, r.serie, r.nro);
+      if (mapaSped.has(k)) dupSped.push(r);
+      mapaSped.set(k, r);
+    });
+
+    const mapaLote = new Map();
+    fiscoBatchResults.filter((r) => !r.error).forEach((r) => mapaLote.set(chaveNotaBR(r.chaveAcesso, r.cnpj, r.serie, r.numero), r));
+
+    const coincidem = [], difs = [], faltantes = [], sobrantes = [];
+    mapaSped.forEach((s, k) => {
+      const l = mapaLote.get(k);
+      if (!l) faltantes.push(s);
+      else if (Math.abs(s.total - l.total) > 0.5 || Math.abs(s.icms - l.icms) > 0.5) difs.push({ sped: s, lote: l });
+      else coincidem.push(s);
+    });
+    mapaLote.forEach((l, k) => { if (!mapaSped.has(k)) sobrantes.push(l); });
+
+    fiscoUltimoCruce = { totalSped: fiscoSpedRows.length, totalLote: mapaLote.size, coincidem, difs, faltantes, sobrantes, dupSped };
+    const sumIcms = fiscoSpedRows.reduce((s, r) => s + r.icms, 0);
+    const sumTot = fiscoSpedRows.reduce((s, r) => s + r.total, 0);
+
+    out.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="padding:10px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-dim);">SPED/SIEG lidas</div><div style="font-size:18px;font-weight:700;">${fiscoSpedRows.length}</div><div style="font-size:11px;color:var(--text-dim);">ICMS ${fmtBRL(sumIcms)}</div></div>
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);"><div style="font-size:11px;color:var(--green);">✅ Conciliadas</div><div style="font-size:18px;font-weight:700;color:var(--green);">${coincidem.length}</div></div>
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);"><div style="font-size:11px;color:#D97706;">⚠️ Dif. ICMS/Total</div><div style="font-size:18px;font-weight:700;color:#D97706;">${difs.length}</div></div>
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.35);"><div style="font-size:11px;color:var(--red);">❌ Faltam no lote</div><div style="font-size:18px;font-weight:700;color:var(--red);">${faltantes.length}</div></div>
+        <div style="padding:10px 12px;border-radius:8px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.35);"><div style="font-size:11px;color:#818CF8;">🔁 Duplicadas</div><div style="font-size:18px;font-weight:700;color:#818CF8;">${dupSped.length}</div></div>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-dim);">Volume SPED/SIEG: <strong>${fmtBRL(sumTot)}</strong> · Só no lote FiscoIA: <strong>${sobrantes.length}</strong>.</div>`;
+    document.getElementById('btn-auditar-cruce-ia').style.display = 'inline-block';
+  } catch (err) {
+    out.innerHTML = `<div style="color:var(--red);font-size:13px;">❌ Erro lendo arquivo: ${escHtml(err.message)}</div>`;
+  }
+}
+
+function auditarCruceConIA() {
+  if (!fiscoUltimoCruce) return;
+  const c = fiscoUltimoCruce;
+  sendToChat(`Faça uma auditoria rápida deste cruzamento SPED EFD-ICMS/IPI (C100) / SIEG × Lote de XMLs/PDFs no Brasil:
+- Notas no SPED/SIEG: ${c.totalSped}
+- Conciliadas centavo a centavo: ${c.coincidem.length}
+- Divergências de ICMS/Total: ${c.difs.length}
+- Faltantes no meu lote: ${c.faltantes.length}
+- Só no lote (ausentes no SPED): ${c.sobrantes.length}
+- Duplicidades detectadas: ${c.dupSped.length}
+
+Entregue: 1) Prioridades antes de transmitir EFD-ICMS/IPI e PGDAS-D, 2) Causas comuns (notas canceladas/denegadas, ICMS-ST/DIFAL, CFOP de entrada), 3) Texto pronto de WhatsApp para cobrar os XMLs faltantes do cliente.`);
+}
+
+// === GRÁFICOS (CHART.JS EM BRL) ===
+function initCharts() {
+  if (typeof Chart === 'undefined') return;
+  const labels = currentPeriod === 'trimestral' ? ['1T', '2T', '3T', '4T'] : currentPeriod === 'anual' ? ['2024', '2025', '2026'] : ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  const fat = currentPeriod === 'trimestral' ? [142000, 168000, 159000, 184000] : currentPeriod === 'anual' ? [520000, 610000, 653000] : [48000, 52000, 51000, 58000, 61000, 65000];
+  const des = currentPeriod === 'trimestral' ? [61000, 69000, 64000, 74000] : currentPeriod === 'anual' ? [215000, 248000, 268000] : [20500, 22000, 21000, 24500, 25000, 27000];
+
+  Object.values(charts).forEach((ch) => { try { ch.destroy(); } catch (_) {} });
+  charts = {};
+
+  const c1 = document.getElementById('chart-ingresos');
+  if (c1) charts.ing = new Chart(c1, { type: 'bar', data: { labels, datasets: [{ label: 'Faturamento (R$)', data: fat, backgroundColor: '#10B981', borderRadius: 6 }, { label: 'Compras/Despesas (R$)', data: des, backgroundColor: '#2563EB', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+  const c2 = document.getElementById('chart-iva');
+  if (c2) charts.iva = new Chart(c2, { type: 'doughnut', data: { labels: ['ICMS / ICMS-ST', 'PIS / COFINS', 'ISS Municipal', 'IBS / CBS 2026'], datasets: [{ data: [48, 28, 19, 5], backgroundColor: ['#10B981', '#2563EB', '#F59E0B', '#8B5CF6'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+  const c3 = document.getElementById('chart-impuestos');
+  if (c3) charts.imp = new Chart(c3, { type: 'doughnut', data: { labels: ['Federal (RFB/DAS)', 'Estadual (SEFAZ/ICMS)', 'Municipal (ISS)'], datasets: [{ data: [54, 32, 14], backgroundColor: ['#2563EB', '#10B981', '#F59E0B'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+
+  const c4 = document.getElementById('chart-retenciones');
+  if (c4) charts.ret = new Chart(c4, { type: 'line', data: { labels, datasets: [{ label: 'Retenções IRRF + PCC 4,65% + INSS (R$)', data: fat.map((v) => Math.round(v * 0.0615)), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.35 }] }, options: { responsive: true, maintainAspectRatio: false } });
+}
+function setChartPeriod(period, btn) {
+  currentPeriod = period;
+  document.querySelectorAll('.chart-btn').forEach((b) => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  initCharts();
+}
+
+// === CALENDÁRIO FISCAL RFB / SEFAZ + SIMULADOR SIMPLES / FATOR R / PRESUMIDO / REAL / IBS-CBS ===
+function guardarAnalisisNota(datos) {
+  if (!datos || !datos.fecha) return;
+  const m = String(datos.fecha).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const comp = m ? `${m[3]}-${m[2].padStart(2, '0')}` : new Date().toISOString().slice(0, 7);
+  const arr = JSON.parse(localStorage.getItem(ANALISIS_KEY) || '[]');
+  arr.push({ ...datos, competencia: comp, fecha_guardado: new Date().toISOString() });
+  localStorage.setItem(ANALISIS_KEY, JSON.stringify(arr));
+}
+
+function calcularTributosPorMes() {
+  const arr = JSON.parse(localStorage.getItem(ANALISIS_KEY) || '[]');
+  const map = {};
+  arr.forEach((a) => {
+    const k = a.competencia || 'Sem competência';
+    map[k] = (map[k] || 0) + (Number(a.icms || 0) + Number(a.iss || 0));
+  });
+  return map;
+}
+
+function limpiarAcumuladoTributos() {
+  if (!confirm('Limpar o acumulado de ICMS/ISS desta sessão?')) return;
+  localStorage.removeItem(ANALISIS_KEY);
+  analisisAcumulados = [];
+  renderVencimientos();
+}
+
+function generarCalendarioRFB() {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const y = hoy.getFullYear(), m = hoy.getMonth();
+  const hitos = [];
+
+  // Obrigações mensais para mês atual + próximos 2 meses
+  for (let offset = 0; offset <= 2; offset++) {
+    const dtBase = new Date(y, m + offset, 1);
+    const ay = dtBase.getFullYear(), am = dtBase.getMonth();
+    const compPrev = `${am === 0 ? ay - 1 : ay}-${String(am === 0 ? 12 : am).padStart(2, '0')}`;
+    const ultDia = new Date(ay, am + 1, 0).getDate();
+    hitos.push(
+      { fecha: new Date(ay, am, 15), titulo: `eSocial + EFD-Reinf (Comp. ${compPrev})`, sub: 'Fechamento de folha, eventos periódicos e retenções séries R-2000/R-4000' },
+      { fecha: new Date(ay, am, 20), titulo: `PGDAS-D / DAS Simples Nacional & DAS-MEI`, sub: `Apuração e vencimento unificado Simples Nacional e MEI (Comp. ${compPrev})`, compKey: compPrev },
+      { fecha: new Date(ay, am, 20), titulo: `FGTS Digital (GFD) + DARF Previdenciário`, sub: `Guias geradas pelo eSocial / DCTFWeb referentes à competência ${compPrev}` },
+      { fecha: new Date(ay, am, 20), titulo: `EFD-ICMS/IPI (SPED Fiscal · Ref. UF)`, sub: `Prazo padrão SP/estados dia 20 (conferir calendário da SEFAZ estadual)` },
+      { fecha: new Date(ay, am, 25), titulo: `DARF PIS e COFINS (Lucro Presumido / Real)`, sub: `Recolhimento mensal federal (em 2027 transição para CBS — LC 214/2025)` },
+      { fecha: new Date(ay, am, ultDia), titulo: `DCTFWeb + MIT (Módulo Inclusão Tributos)`, sub: `Entrega mensal da DCTFWeb até o último dia útil do mês seguinte` }
+    );
+  }
+
+  // Obrigações anuais e trimestrais
+  [y, y + 1].forEach((anio) => {
+    hitos.push(
+      { fecha: new Date(anio, 2, 31), titulo: `DEFIS — Declaração Anual Simples Nacional`, sub: `Informações socioeconômicas e fiscais do ano-calendário ${anio - 1}` },
+      { fecha: new Date(anio, 3, 30), titulo: `IRPJ / CSLL Trimestral (1T ${anio})`, sub: `1ª quota ou quota única Lucro Presumido e Lucro Real Trimestral` },
+      { fecha: new Date(anio, 4, 31), titulo: `DASN-SIMEI + DIRPF + ECD (SPED Contábil)`, sub: `Declarações anuais do MEI, Pessoa Física e Escrituração Contábil Digital` },
+      { fecha: new Date(anio, 6, 31), titulo: `ECF (Escrituração Contábil Fiscal) + IRPJ/CSLL 2T`, sub: `Entrega anual da ECF no SPED + apuração 2º trimestre ${anio}` },
+      { fecha: new Date(anio, 9, 31), titulo: `IRPJ / CSLL Trimestral (3T ${anio})`, sub: `Apuração 3º trimestre Lucro Presumido / Real` }
+    );
+  });
+
+  const tribMap = calcularTributosPorMes();
+  return hitos
+    .map((h) => {
+      const d = new Date(h.fecha);
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+      const dias = Math.round((d - hoy) / 86400000);
+      const fStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      const monto = h.compKey && tribMap[h.compKey] ? fmtBRL(tribMap[h.compKey]) : 'Conforme apuração';
+      return { ...h, fechaStr: fStr, dias, monto, urgencia: dias <= 10 ? 'red' : dias <= 35 ? 'amber' : 'green' };
+    })
+    .filter((h) => h.dias >= 0 && h.dias <= 120)
+    .sort((a, b) => a.dias - b.dias);
+}
+
+function renderVencimientos() {
+  const lista = generarCalendarioRFB();
+  const tribMap = calcularTributosPorMes();
+  const panelT = document.getElementById('panel-tributos-por-mes');
+  if (panelT) {
+    const entries = Object.entries(tribMap).sort(([a], [b]) => b.localeCompare(a));
+    panelT.innerHTML = entries.length
+      ? entries.map(([k, v]) => `<div style="background:var(--surface);border:1px solid var(--green);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:11px;color:var(--text-dim);">${escHtml(k)}</div><div style="font-size:16px;font-weight:700;color:var(--green);margin-top:3px;">${fmtBRL(v)}</div><div style="font-size:10px;color:var(--text-dim);">ICMS + ISS acumulado</div></div>`).join('')
+      : '<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;color:var(--text-dim);font-size:12px;">Analise notas no Chat ou Lotes (XML/PDF) para acumular ICMS + ISS por competência</div>';
+  }
+
+  const urg = lista.filter((v) => v.dias <= 10);
+  const prox = lista.filter((v) => v.dias > 10 && v.dias <= 35);
+  const ok = lista.filter((v) => v.dias > 35);
+  const badge = document.getElementById('venc-badge');
+  if (badge) badge.textContent = String(urg.length);
+
+  const fmtBox = (arr) => arr.length
+    ? arr.slice(0, 5).map((v) => `<div style="margin-bottom:7px;"><strong>${escHtml(v.titulo)}</strong><br><span style="font-size:11.5px;color:var(--text-dim);">${v.fechaStr} (em ${v.dias}d) · ${escHtml(v.monto)}</span></div>`).join('')
+    : '<div style="color:var(--text-dim);">Sem vencimentos nesta faixa</div>';
+
+  document.getElementById('venc-urgentes').innerHTML = fmtBox(urg);
+  document.getElementById('venc-proximo').innerHTML = fmtBox(prox);
+  document.getElementById('venc-aldia').innerHTML = fmtBox(ok);
+
+  const listEl = document.getElementById('venc-list');
+  if (listEl) {
+    listEl.innerHTML = lista.slice(0, 14).map((v) => `
+      <div class="venc-item" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface);margin-bottom:10px;">
+        <div>
+          <div class="venc-title">${escHtml(v.titulo)}</div>
+          <div class="venc-sub">${escHtml(v.sub)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700;font-size:13px;color:${v.urgencia === 'red' ? 'var(--red)' : v.urgencia === 'amber' ? '#D97706' : 'var(--green)'};">${v.fechaStr} · Em ${v.dias} dia(s)</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:3px;">💰 ${escHtml(v.monto)}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function calcAliquotaSimples(anexoKey, rbt12) {
+  const tabela = SIMPLES_ANEXOS[anexoKey] || SIMPLES_ANEXOS.III;
+  const r = Math.max(1, rbt12);
+  const faixa = tabela.find((f) => r <= f.max) || tabela[tabela.length - 1];
+  const efetiva = ((r * (faixa.aliq / 100)) - faixa.pd) / r;
+  return { nominal: faixa.aliq, pd: faixa.pd, efetivaPct: Math.max(0, efetiva * 100) };
+}
+
+function calcularSimuladorBrasil() {
+  const fatMes = Number(document.getElementById('sim-fat-mes')?.value || 0);
+  const rbt12 = Math.max(1, Number(document.getElementById('sim-rbt12')?.value || 1));
+  const folha12 = Number(document.getElementById('sim-folha12')?.value || 0);
+  const anexoOrig = document.getElementById('sim-anexo')?.value || 'V';
+  const margemPct = Number(document.getElementById('sim-margem')?.value || 18);
+  const issPct = Number(document.getElementById('sim-iss')?.value || 5);
+  const out = document.getElementById('sim-resultado-br');
+  if (!out) return;
+
+  const fatorR = (folha12 / rbt12) * 100;
+  const anexoEfetivo = (anexoOrig === 'V' && fatorR >= 28) ? 'III' : anexoOrig;
+  const sn = calcAliquotaSimples(anexoEfetivo, rbt12);
+  const dasMes = fatMes * (sn.efetivaPct / 100);
+  const snSemFatorR = anexoOrig === 'V' ? calcAliquotaSimples('V', rbt12) : sn;
+  const economiaFatorR = anexoOrig === 'V' && anexoEfetivo === 'III' ? (fatMes * (snSemFatorR.efetivaPct - sn.efetivaPct) / 100) : 0;
+  const faltaFolhaMes = anexoOrig === 'V' && fatorR < 28 ? Math.max(0, ((rbt12 * 0.28) - folha12) / 12) : 0;
+
+  // Lucro Presumido (Serviços: base 32% IRPJ/CSLL; Comércio/Indústria: base 8% IRPJ / 12% CSLL)
+  const isServ = ['III', 'IV', 'V'].includes(anexoOrig);
+  const baseIrpjLP = fatMes * (isServ ? 0.32 : 0.08);
+  const baseCsllLP = fatMes * (isServ ? 0.32 : 0.12);
+  const irpjLP = (baseIrpjLP * 0.15) + (Math.max(0, baseIrpjLP - 20000) * 0.10);
+  const csllLP = baseCsllLP * 0.09;
+  const pisCofinsLP = fatMes * 0.0365;
+  const issIcmsLP = fatMes * (issPct / 100);
+  const totalLP = irpjLP + csllLP + pisCofinsLP + issIcmsLP;
+  const pctLP = fatMes > 0 ? (totalLP / fatMes) * 100 : 0;
+
+  // Lucro Real estimado
+  const lucroEst = fatMes * (margemPct / 100);
+  const irpjLR = (lucroEst * 0.15) + (Math.max(0, lucroEst - 20000) * 0.10);
+  const csllLR = lucroEst * 0.09;
+  const pisCofinsLR = fatMes * 0.0925 * 0.55; // estimativa com 45% de créditos de insumos
+  const totalLR = irpjLR + csllLR + pisCofinsLR + issIcmsLP;
+  const pctLR = fatMes > 0 ? (totalLR / fatMes) * 100 : 0;
+
+  // Reforma Tributária LC 214/2025
+  const teste2026 = fatMes * 0.01; // 0,9% CBS + 0,1% IBS informativos
+  const cbs2027Est = fatMes * 0.088; // CBS estimada líquida substituindo PIS/COFINS
+
+  const menor = Math.min(rbt12 <= 4800000 ? dasMes : Infinity, totalLP, totalLR);
+  const melhorRegime = menor === dasMes ? `Simples Nacional (Anexo ${anexoEfetivo})` : menor === totalLP ? 'Lucro Presumido' : 'Lucro Real';
+
+  out.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <strong style="color:var(--green);font-size:14px;">🏆 Melhor estimativa mensal: ${escHtml(melhorRegime)} (${fmtBRL(menor)}/mês)${rbt12 > 3600000 ? ' · ⚠️ Acima do Sublimite R$ 3,6M!' : ''}</strong>
+      <button type="button" onclick="pedirParecerBrasilIA(${fatMes}, ${rbt12}, ${folha12}, '${anexoOrig}', ${fatorR.toFixed(1)}, ${dasMes.toFixed(0)}, ${totalLP.toFixed(0)}, ${totalLR.toFixed(0)})" style="background:var(--navy);color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">🤖 Pedir parecer tributário à FiscoIA →</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;color:var(--text);">
+      <div style="background:var(--surface);padding:11px;border-radius:8px;border:1.5px solid ${menor === dasMes ? 'var(--green)' : 'var(--border)'};">
+        <div style="font-size:11px;color:var(--text-dim);">Simples Nacional · Anexo ${anexoEfetivo}</div>
+        <div style="font-size:17px;font-weight:800;color:var(--green);">${fmtBRL(dasMes)}/mês</div>
+        <div style="font-size:11px;color:var(--text-dim);">Alíq. Efetiva: <strong>${sn.efetivaPct.toFixed(2).replace('.', ',')}%</strong> · Fator R: <strong>${fatorR.toFixed(1)}%</strong></div>
+        ${economiaFatorR > 0 ? `<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:3px;">✓ Economiza ${fmtBRL(economiaFatorR)}/mês pelo Fator R!</div>` : faltaFolhaMes > 0 ? `<div style="font-size:11px;color:#D97706;margin-top:3px;">💡 +${fmtBRL(faltaFolhaMes)}/mês em folha/pró-labore ativa Anexo III</div>` : ''}
+      </div>
+      <div style="background:var(--surface);padding:11px;border-radius:8px;border:1.5px solid ${menor === totalLP ? 'var(--green)' : 'var(--border)'};">
+        <div style="font-size:11px;color:var(--text-dim);">Lucro Presumido (Est.)</div>
+        <div style="font-size:17px;font-weight:800;color:#2563EB;">${fmtBRL(totalLP)}/mês</div>
+        <div style="font-size:11px;color:var(--text-dim);">Carga est.: <strong>${pctLP.toFixed(2).replace('.', ',')}%</strong> (IRPJ/CSLL + PIS/COF + ISS/ICMS)</div>
+      </div>
+      <div style="background:var(--surface);padding:11px;border-radius:8px;border:1.5px solid ${menor === totalLR ? 'var(--green)' : 'var(--border)'};">
+        <div style="font-size:11px;color:var(--text-dim);">Lucro Real (Margem ${margemPct}%)</div>
+        <div style="font-size:17px;font-weight:800;color:#D97706;">${fmtBRL(totalLR)}/mês</div>
+        <div style="font-size:11px;color:var(--text-dim);">Carga est.: <strong>${pctLR.toFixed(2).replace('.', ',')}%</strong> (c/ créditos PIS/COFINS est.)</div>
+      </div>
+      <div style="background:var(--surface);padding:11px;border-radius:8px;border:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--text-dim);">Reforma Tributária (LC 214/25)</div>
+        <div style="font-size:15px;font-weight:800;color:#8B5CF6;">2026: ${fmtBRL(teste2026)} <small>(1% teste)</small></div>
+        <div style="font-size:11px;color:var(--text-dim);">0,9% CBS + 0,1% IBS informativos · 2027 CBS bruta est. ${fmtBRL(cbs2027Est)} (não-cumulativa)</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:8px;">* Estimativa orientativa (sem considerar INSS patronal 20% fora do Simples/Anexo IV nem créditos integrais de ICMS/IBS/CBS). Valide com o contador responsável (CRC).</div>`;
+}
+
+function pedirParecerBrasilIA(fat, rbt12, folha, anexo, fr, das, lp, lr) {
+  sendToChat(`Prepare um parecer consultivo de planejamento tributário no Brasil para um cliente com:
+- Faturamento mensal: ${fmtBRL(fat)} | RBT12: ${fmtBRL(rbt12)} | Folha + Pró-labore 12m: ${fmtBRL(folha)} (Fator R = ${fr}%)
+- Atividade base: Anexo ${anexo} do Simples Nacional
+- Estimativas mensais: Simples Nacional ~${fmtBRL(das)} | Lucro Presumido ~${fmtBRL(lp)} | Lucro Real ~${fmtBRL(lr)}
+
+Analise: 1) Vale ajustar o pró-labore pelo Fator R (28%) considerando INSS/IRRF?, 2) Quando o Lucro Presumido ou Real vence o Simples (incluindo CPP 20% sobre folha), 3) Como preparar este cliente para a CBS em 2027 (LC 214/2025).`);
+}
+
+// === CÂMBIO BRL + DIFAL + TABELAS OFICIAIS BRASIL 2026 ===
+async function cargarCotizaciones() {
+  const horaEl = document.getElementById('cotiz-hora');
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/BRL');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.rates) {
+        ['USD', 'EUR', 'GBP', 'ARS', 'CNY', 'PYG', 'UYU'].forEach((k) => {
+          if (data.rates[k]) cotacoesBRL[k] = 1 / Number(data.rates[k]);
+        });
+      }
+    }
+    if (horaEl) horaEl.textContent = `Referência cambial atualizada em ${new Date().toLocaleTimeString('pt-BR')} (1 unidade estrangeira → R$)`;
+  } catch (_) {
+    if (horaEl) horaEl.textContent = 'Cotações de referência carregadas (modo offline)';
+  }
+  const grid = document.getElementById('cotiz-brl-grid');
+  if (grid) {
+    const labels = { USD: '🇺🇸 Dólar (USD)', EUR: '🇪🇺 Euro (EUR)', GBP: '🇬🇧 Libra (GBP)', ARS: '🇦🇷 Peso Arg. (ARS)', CNY: '🇨🇳 Yuan (CNY)', PYG: '🇵🇾 Guarani (PYG)', UYU: '🇺🇾 Peso Urug. (UYU)' };
+    grid.innerHTML = Object.entries(labels).map(([k, lbl]) => `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="font-size:11.5px;color:var(--text-dim);">${lbl}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--green);font-family:var(--mono);margin-top:4px;">R$ ${Number(cotacoesBRL[k] || 0).toFixed(k === 'ARS' || k === 'PYG' ? 4 : 2).replace('.', ',')}</div>
+      </div>`).join('');
+  }
+}
+
+function convertirDivisaABRL() {
+  const val = Number(document.getElementById('conv-monto')?.value || 0);
+  const mod = document.getElementById('conv-moneda')?.value || 'USD';
+  const rate = Number(cotacoesBRL[mod] || 1);
+  const brl = val * rate;
+  const out = document.getElementById('conv-resultado');
+  if (out) {
+    out.innerHTML = `<div style="font-size:12px;color:var(--text-dim);">${val.toLocaleString('pt-BR')} ${mod} × R$ ${rate.toFixed(4).replace('.', ',')}</div><div style="font-size:22px;font-weight:800;color:var(--green);margin-top:4px;">${fmtBRL(brl)}</div><div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Contravalor orientativo em reais (conferir PTAX Bacen da data do fato gerador — CPC 02).</div>`;
+  }
+}
+
+function poblarSelectsDIFAL() {
+  const sO = document.getElementById('difal-orig');
+  const sD = document.getElementById('difal-dest');
+  if (!sO || !sD || sO.options.length > 0) return;
+  const opts = ICMS_27_UFS.map((u) => `<option value="${u.uf}">${u.uf} — ${u.nome} (${u.aliq}%${u.fcp ? ' + ' + u.fcp + '% FCP' : ''})</option>`).join('');
+  sO.innerHTML = opts; sD.innerHTML = opts;
+  sO.value = 'SP'; sD.value = 'RJ';
+}
+
+function calcularDIFAL() {
+  const ufO = document.getElementById('difal-orig')?.value || 'SP';
+  const ufD = document.getElementById('difal-dest')?.value || 'RJ';
+  const valor = Number(document.getElementById('difal-valor')?.value || 0);
+  const isImp = document.getElementById('difal-imp')?.value === '1';
+  const out = document.getElementById('difal-resultado');
+  if (!out) return;
+
+  const oObj = ICMS_27_UFS.find((u) => u.uf === ufO) || ICMS_27_UFS[25];
+  const dObj = ICMS_27_UFS.find((u) => u.uf === ufD) || ICMS_27_UFS[18];
+
+  if (ufO === ufD) {
+    const icmsInt = valor * ((dObj.aliq + dObj.fcp) / 100);
+    out.innerHTML = `<strong>Operação Interna (${ufO}):</strong> não há DIFAL. ICMS Interno efetivo <strong>${dObj.aliq + dObj.fcp}%</strong> = <strong>${fmtBRL(icmsInt)}</strong>.`;
+    return;
+  }
+
+  const origSulSudeste = ['S', 'SE'].includes(oObj.regiao);
+  const destNorteNeCoEs = ['N', 'NE', 'CO', 'ES'].includes(dObj.regiao);
+  const aliqInter = isImp ? 4 : (origSulSudeste && destNorteNeCoEs ? 7 : 12);
+  const aliqDestEfet = dObj.aliq + dObj.fcp;
+  const diffPct = Math.max(0, aliqDestEfet - aliqInter);
+
+  // Base simples e Base dupla (por dentro — LC 190/2022)
+  const icmsInter = valor * (aliqInter / 100);
+  const difalSimples = valor * (diffPct / 100);
+  const bcDupla = (valor - icmsInter) / (1 - (aliqDestEfet / 100));
+  const difalDupla = Math.max(0, (bcDupla * (aliqDestEfet / 100)) - icmsInter);
+  const fcpVal = dObj.fcp > 0 ? bcDupla * (dObj.fcp / 100) : 0;
+
+  out.innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <span><strong>${ufO} → ${ufD}</strong> · Interestadual: <strong>${aliqInter}%</strong> (${fmtBRL(icmsInter)}) · Interna ${ufD}: <strong>${aliqDestEfet}%</strong> (${dObj.aliq}%${dObj.fcp ? ' + ' + dObj.fcp + '% FCP' : ''})</span>
+      <span style="color:var(--green);font-weight:800;">DIFAL Base Dupla (LC 190): ${fmtBRL(difalDupla)}</span>
+    </div>
+    <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">
+      Base simples (${diffPct.toFixed(1)}%): <strong>${fmtBRL(difalSimples)}</strong> · Base dupla (por dentro): BC ${fmtBRL(bcDupla)} → DIFAL <strong>${fmtBRL(difalDupla)}</strong>${fcpVal > 0 ? ` (inclui FCP ~${fmtBRL(fcpVal)})` : ''}.
+    </div>`;
+}
+
+const TABELAS_BR_DATA = {
+  retencoes: [
+    { nombre: 'IRRF Serviços PJ', tipo: '1,5% ou 1%', detalle: '1,5% serviços profissionais (consultoria, engenharia, contabilidade, medicina); 1% limpeza, vigilância e locação mão de obra (dispensa se ≤ R$ 10).', norma: 'RIR/2018 · EFD-Reinf R-4020' },
+    { nombre: 'CSRF / PCC (4,65%)', tipo: '4,65%', detalle: 'PIS 0,65% + COFINS 3,00% + CSLL 1,00% sobre serviços profissionais entre PJs (dispensado para optantes do Simples Nacional).', norma: 'Lei 10.833/2003 · R-4020' },
+    { nombre: 'INSS Cessão Mão de Obra', tipo: '11% (ou 3,5%)', detalle: 'Retenção previdenciária sobre cessão de mão de obra ou empreitada (3,5% se CPRB/desoneração). Informada na EFD-Reinf R-2010/R-2020.', norma: 'IN RFB 2110/2022 · DCTFWeb' },
+    { nombre: 'ISS Retido na Fonte', tipo: '2% a 5%', detalle: 'Retenção municipal pelo tomador nos serviços previstos no Art. 3º e Art. 6º da LC 116/2003 (obras, limpeza, vigilância, eventos).', norma: 'LC 116/2003 · NFS-e' }
+  ],
+  simples: [
+    { nombre: 'Anexo I — Comércio', tipo: '4% a 19%', detalle: 'Revenda de mercadorias. Sublimite ICMS em R$ 3,6M (acima recolhe ICMS por fora). Teto R$ 4,8M.', norma: 'LC 123/2006' },
+    { nombre: 'Anexo II — Indústria', tipo: '4,5% a 30%', detalle: 'Fábricas e indústrias (inclui IPI na tabela até R$ 3,6M).', norma: 'LC 123/2006' },
+    { nombre: 'Anexo III — Serviços', tipo: '6% a 33%', detalle: 'Serviços gerais, clínicas/TI/engenharia com Fator R ≥ 28%, manutenção, agências.', norma: 'LC 123/2006' },
+    { nombre: 'Anexo IV — Serviços (CPP fora)', tipo: '4,5% a 33%', detalle: 'Construção civil, vigilância, limpeza e advocacia. INSS Patronal (CPP 20%) recolhido à parte no DARF DCTFWeb.', norma: 'LC 123/2006' },
+    { nombre: 'Anexo V — Intelectuais', tipo: '15,5% a 30,5%', detalle: 'Consultoria, TI, engenharia, arquitetura com Fator R < 28%. Planeje pró-labore para migrar ao Anexo III!', norma: 'Art. 18 §5º-J LC 123' }
+  ],
+  reforma: [
+    { nombre: '2026 — Ano-Teste Informativo', tipo: '0,9% CBS + 0,1% IBS', detalle: 'Destaque informativo obrigatório nos novos campos XML da NF-e/NFS-e, compensável com PIS/COFINS sem aumento efetivo de caixa.', norma: 'EC 132/23 · LC 214/25' },
+    { nombre: '2027 — CBS Plena + IS', tipo: 'CBS substitui PIS/COFINS', detalle: 'Extinção definitiva de PIS e COFINS; cobrança integral da CBS (IVA Federal não-cumulativo) e entrada do Imposto Seletivo (IS); IPI zerado fora da ZFM.', norma: 'LC 214/2025' },
+    { nombre: '2029 a 2032 — Transição ICMS/ISS', tipo: 'Redução 10% a 40%', detalle: 'Redução gradual de ICMS e ISS (10% em 2029, 20% em 2030, 30% em 2031, 40% em 2032) com elevação proporcional do IBS estadual/municipal.', norma: 'EC 132/2023' },
+    { nombre: '2033 — Vigência Plena IVA Dual', tipo: '100% IBS + CBS', detalle: 'Extinção definitiva de ICMS e ISS. Crédito financeiro amplo, tributação no destino e split payment.', norma: 'LC 214/2025 · LC 227/26' }
+  ]
+};
+
+function filtrarTabelasBrasil() {
+  const tipo = document.getElementById('tipos-br-filtro')?.value || 'icms27';
+  const box = document.getElementById('tipos-br-tabla');
+  if (!box) return;
+  if (tipo === 'icms27') {
+    box.innerHTML = ICMS_27_UFS.map((u) => `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13.5px;color:var(--text);">${u.uf} · ${u.nome}</strong>
+          <span style="font-family:var(--mono);font-weight:800;color:var(--green);font-size:15px;">${u.aliq + u.fcp}%</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin-top:4px;">Geral ${u.aliq}%${u.fcp ? ` + FCP ${u.fcp}%` : ' (sem FCP geral)'} · Região ${u.regiao}</div>
+      </div>`).join('');
+    return;
+  }
+  const arr = TABELAS_BR_DATA[tipo] || [];
+  box.innerHTML = arr.map((t) => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <strong style="font-size:13.5px;color:var(--text);">${escHtml(t.nombre)}</strong>
+        <span style="font-family:var(--mono);font-size:12px;font-weight:800;color:var(--green);">${escHtml(t.tipo)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);line-height:1.5;">${escHtml(t.detalle)}</div>
+      <div style="font-size:11px;color:var(--teal);font-family:var(--mono);margin-top:6px;">${escHtml(t.norma)}</div>
+    </div>`).join('');
+}
+
+// === CRM CLIENTES (CNPJ + BRASILAPI) ===
+function obtenerTodosLosClientes() { try { return JSON.parse(localStorage.getItem(CLIENTES_KEY) || '{}') || {}; } catch (_) { return {}; } }
+function obtenerCliente(id) { return obtenerTodosLosClientes()[id] || null; }
+
+function guardarCliente(id, datos) {
+  const map = obtenerTodosLosClientes();
+  const prev = map[id] || {};
+  map[id] = {
+    ...prev, ...datos, id,
+    cnpj: formatarCNPJ(datos.cnpj || prev.cnpj || ''),
+    createdAt: prev.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(CLIENTES_KEY, JSON.stringify(map));
+  if (window.FiscoCarpetas) window.FiscoCarpetas.syncSelectoresCliente();
+}
+
+async function consultarCNPJRapido() {
+  const raw = prompt('Digite o CNPJ (apenas números ou formatado) para consultar automaticamente via BrasilAPI:');
+  if (!raw) return;
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length !== 14) { alert('Informe um CNPJ válido com 14 dígitos.'); return; }
+  try {
+    const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
+    if (!res.ok) throw new Error('CNPJ não encontrado na base pública');
+    const d = await res.json();
+    const regime = d.opcao_pelo_mei ? 'MEI' : d.opcao_pelo_simples ? 'Simples Nacional' : 'Lucro Presumido / Real';
+    const nome = d.razao_social || d.nome_fantasia || `Empresa ${digits}`;
+    const dom = `${d.municipio || ''} - ${d.uf || ''} · CNAE ${d.cnae_fiscal || ''} (${d.cnae_fiscal_descricao || ''})`;
+    const id = 'cli_' + Date.now();
+    guardarCliente(id, { nombre: nome, cnpj: formatarCNPJ(digits), uf: d.uf || 'SP', regimen: regime, email: d.email || '', telefono: d.ddd_telefone_1 || '', domicilio: dom });
+    mostrarPanelClientes();
+    alert(`✅ Cliente cadastrado via BrasilAPI:\n${nome}\nCNPJ: ${formatarCNPJ(digits)} · UF: ${d.uf}\nRegime detectado: ${regime}`);
+  } catch (err) {
+    alert(`⚠️ Não foi possível consultar automaticamente (${err.message}). Você pode cadastrar manualmente clicando em "+ Novo Cliente Manual".`);
+  }
+}
+
+function mostrarPanelClientes() {
+  const lista = Object.values(obtenerTodosLosClientes()).sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'pt-BR'));
+  const cont = document.getElementById('clientes-contador');
+  if (cont) cont.textContent = `${lista.length} cliente${lista.length === 1 ? '' : 's'} na carteira`;
+  actualizarListaClientes(lista);
+}
+
+function actualizarListaClientes(lista) {
+  const el = document.getElementById('clientes-lista-container');
+  if (!el) return;
+  if (!lista.length) {
+    el.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-dim);font-size:14px;">📭 Ainda não há clientes cadastrados.<br><button onclick="consultarCNPJRapido()" style="background:none;border:none;color:var(--green);cursor:pointer;text-decoration:underline;margin-top:8px;">Buscar primeiro cliente por CNPJ (BrasilAPI)</button></div>`;
+    return;
+  }
+  el.innerHTML = lista.map((c) => `
+    <div onclick="seleccionarCliente('${escHtml(c.id)}')" style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <div style="font-weight:700;font-size:15px;color:var(--text);">${escHtml(c.nombre)}</div>
+        <div style="font-size:12px;color:var(--text-dim);">${c.cnpj ? 'CNPJ ' + escHtml(c.cnpj) : 'Sem CNPJ'} · ${escHtml(c.regimen || 'Simples Nacional')} ${c.uf ? '· ' + escHtml(c.uf) : ''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;color:var(--green);">${fmtBRL(c.montoTotalProcesado || 0)}</div>
+        <div style="font-size:11px;color:var(--text-dim);">${c.totalAnalisis || 0} notas</div>
+      </div>
+    </div>`).join('');
+}
+
+function filtrarClientes(q) {
+  const low = String(q || '').toLowerCase();
+  const lista = Object.values(obtenerTodosLosClientes()).filter((c) => `${c.nombre || ''} ${c.cnpj || ''} ${c.uf || ''} ${c.regimen || ''}`.toLowerCase().includes(low));
+  actualizarListaClientes(lista);
+}
+
+function seleccionarCliente(id) {
+  const c = obtenerCliente(id);
+  if (!c) return;
+  clienteSeleccionadoId = id;
+  document.getElementById('clientes-lista-container').style.display = 'none';
+  document.getElementById('clientes-detalles').style.display = 'block';
+  document.getElementById('detalle-nombre').textContent = c.nombre;
+  document.getElementById('detalle-cnpj').textContent = 'CNPJ: ' + (c.cnpj || '---');
+  document.getElementById('detalle-email').textContent = c.email || '---';
+  document.getElementById('detalle-telefono').textContent = c.telefono || '---';
+  document.getElementById('detalle-regimen').textContent = c.regimen || 'Simples Nacional';
+  document.getElementById('detalle-domicilio').textContent = c.domicilio || c.uf || '---';
+
+  const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter((h) => h.clienteId === id);
+  const tot = hist.reduce((s, h) => s + Number(h.datos && h.datos.total || 0), 0);
+  document.getElementById('detalle-total-analisis').textContent = String(hist.length);
+  document.getElementById('detalle-monto').textContent = fmtBRL(tot);
+  document.getElementById('detalle-hace').textContent = hist.length ? new Date(hist[hist.length - 1].timestamp).toLocaleDateString('pt-BR') : 'Nunca';
+  document.getElementById('detalle-analisis').innerHTML = hist.length
+    ? hist.slice(-5).reverse().map((h) => `<div style="padding:8px 10px;background:var(--surface2);border-radius:6px;font-size:12px;display:flex;justify-content:space-between;"><span>${escHtml(h.fechaComprobante || '')} · <strong>${escHtml(h.datos?.emisor || h.archivo)}</strong> (${escHtml(h.periodo || '')})</span><strong style="color:var(--green);">${fmtBRL(h.datos?.total || 0)}</strong></div>`).join('')
+    : '<div style="padding:8px;background:var(--surface2);border-radius:6px;color:var(--text-dim);font-size:12px;">Nenhuma nota associada ainda</div>';
+}
+
+function cerrarDetallesCliente() { clienteSeleccionadoId = null; document.getElementById('clientes-detalles').style.display = 'none'; document.getElementById('clientes-lista-container').style.display = 'grid'; }
+function abrirCarpetaClienteActual() { if (clienteSeleccionadoId && window.FiscoCarpetas) window.FiscoCarpetas.abrirCarpetaCliente(clienteSeleccionadoId, null); }
+
+function mostrarFormularioNuevoCliente() {
+  const nombre = prompt('Razão Social do cliente (Ex.: Comercial Paulista Ltda):');
+  if (!nombre || !nombre.trim()) return;
+  const cnpj = prompt('CNPJ (Ex.: 12.345.678/0001-95):') || '';
+  const regimen = prompt('Regime tributário (MEI / Simples Nacional / Lucro Presumido / Lucro Real):', 'Simples Nacional') || 'Simples Nacional';
+  const uf = (prompt('UF (Ex.: SP, RJ, PR, MG, RS):', 'SP') || 'SP').toUpperCase().slice(0, 2);
+  const email = prompt('E-mail do cliente (opcional):') || '';
+  guardarCliente('cli_' + Date.now(), { nombre: nombre.trim(), cnpj, regimen: regimen.trim(), uf, email: email.trim(), telefono: '', domicilio: uf });
+  mostrarPanelClientes();
+}
+
+function editarClienteModal() {
+  if (!clienteSeleccionadoId) return;
+  const c = obtenerCliente(clienteSeleccionadoId);
+  if (!c) return;
+  const nombre = prompt('Razão Social:', c.nombre) || c.nombre;
+  const cnpj = prompt('CNPJ:', c.cnpj || '') ?? c.cnpj;
+  const regimen = prompt('Regime Tributário:', c.regimen || 'Simples Nacional') || c.regimen;
+  const uf = (prompt('UF:', c.uf || 'SP') || 'SP').toUpperCase().slice(0, 2);
+  const email = prompt('E-mail:', c.email || '') ?? c.email;
+  const telefono = prompt('Telefone/WhatsApp:', c.telefono || '') ?? c.telefono;
+  const domicilio = prompt('UF / CNAE / Endereço:', c.domicilio || '') ?? c.domicilio;
+  guardarCliente(clienteSeleccionadoId, { nombre, cnpj, regimen, uf, email, telefono, domicilio });
+  seleccionarCliente(clienteSeleccionadoId);
+}
+
+function eliminarClienteConConfirm() {
+  if (!clienteSeleccionadoId || !confirm('Excluir este cliente da carteira local?')) return;
+  const map = obtenerTodosLosClientes();
+  delete map[clienteSeleccionadoId];
+  localStorage.setItem(CLIENTES_KEY, JSON.stringify(map));
+  cerrarDetallesCliente(); mostrarPanelClientes();
+}
+
+function exportarClienteExcel() { if (clienteSeleccionadoId && window.FiscoCarpetas) window.FiscoCarpetas.descargarExcelMes(clienteSeleccionadoId, ''); }
+
+function exportarClientePDF() {
+  if (!clienteSeleccionadoId || !window.jspdf) return;
+  const c = obtenerCliente(clienteSeleccionadoId);
+  const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter((h) => h.clienteId === clienteSeleccionadoId);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(16); doc.text(`Relatório Fiscal — ${c.nombre}`, 14, 18);
+  doc.setFontSize(10); doc.text(`CNPJ: ${c.cnpj || '-'} · Regime: ${c.regimen || '-'} · Gerado: ${new Date().toLocaleDateString('pt-BR')}`, 14, 26);
+  if (doc.autoTable) {
+    doc.autoTable({
+      startY: 34,
+      head: [['Data', 'Comp.', 'Tipo', 'Emitente / CNPJ', 'ICMS R$', 'ISS R$', 'IBS/CBS', 'Total R$']],
+      body: hist.map((h) => [
+        h.fechaComprobante || '', h.periodo || '', h.tipo || '', `${h.datos?.emisor || ''} (${h.datos?.cnpj || '-'})`,
+        Number(h.datos?.icms || 0).toFixed(2), Number(h.datos?.iss || 0).toFixed(2), Number(h.datos?.ibsCbs || 0).toFixed(2), Number(h.datos?.total || 0).toFixed(2)
+      ])
+    });
+  }
+  doc.save(`FiscoIA_BR_${c.nombre.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
+}
+
+function exportarEscritorioCompleto() {
+  const backup = { version: 'fiscoia-br-v1', exportadoEn: new Date().toISOString(), datos: {} };
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || k === USER_STORAGE_KEY || k === CODE_STORAGE_KEY) continue;
+    if (k.toLowerCase().includes('fiscoia_br')) backup.datos[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `FiscoIA_BR_Escritorio_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+async function importarEscritorioCompleto(e) {
+  const file = e.target && e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !data.datos) { alert('Formato de backup inválido.'); return; }
+    let count = 0;
+    Object.entries(data.datos).forEach(([k, v]) => {
+      if (k === USER_STORAGE_KEY || k === CODE_STORAGE_KEY) return;
+      if (typeof v === 'string') { localStorage.setItem(k, v); count++; }
+    });
+    mostrarPanelClientes();
+    if (window.FiscoCarpetas) window.FiscoCarpetas.render();
+    alert(`✅ Backup importado com sucesso (${count} blocos restaurados).`);
+  } catch (err) { alert('❌ Erro ao importar backup: ' + err.message); }
+}
+
+// === COBRANÇA EM REAIS (PIX / CARTÃO VIA N8N · R$ 197/MÊS OU R$ 447 / 3 MESES) ===
+window.abrirModalPlanesBRL = function () {
+  let m = document.getElementById('modal-planes-brl');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'modal-planes-brl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,8,16,.84);display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML = `
+      <div style="background:var(--surface);border:1.5px solid var(--green);border-radius:18px;max-width:560px;width:100%;padding:24px;color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.55);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:.08em;text-transform:uppercase;">FiscoIA Brasil · Planos em Reais (BRL)</div>
+            <h3 style="margin:4px 0 0;font-size:20px;">Escolha seu plano (sem fidelidade)</h3>
+          </div>
+          <button type="button" onclick="document.getElementById('modal-planes-brl').style.display='none'" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px;">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          <div style="background:rgba(16,185,129,.1);border:1.5px solid var(--green);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <span style="background:#10B981;color:#03150E;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;">⭐ RECOMENDADO · -R$ 144</span>
+              <div style="font-size:15px;font-weight:800;margin-top:8px;">Plano Trimestral Escritório</div>
+              <div style="font-size:28px;font-weight:800;color:var(--green);margin:4px 0;">R$ 447 <span style="font-size:13px;font-weight:500;color:var(--text-dim);">/ 3 meses</span></div>
+              <div style="font-size:12px;color:var(--text-dim);line-height:1.5;">Equivale a <strong>R$ 149/mês</strong> · 1.000 consultas IA/mês + XML NF-e ilimitado local.</div>
+            </div>
+            <button type="button" onclick="return window.iniciarPagoBRL(event, this, 'trimestral_447')" style="width:100%;background:linear-gradient(135deg,#10B981,#059669);color:#03150E;border:none;border-radius:9px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">Ativar Trimestral (R$ 447) →</button>
+          </div>
+          <div style="background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <span style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;">FLEXÍVEL MÊS A MÊS</span>
+              <div style="font-size:15px;font-weight:800;margin-top:8px;">Plano Mensal Pro</div>
+              <div style="font-size:28px;font-weight:800;color:var(--text);margin:4px 0;">R$ 197 <span style="font-size:13px;font-weight:500;color:var(--text-dim);">/ mês</span></div>
+              <div style="font-size:12px;color:var(--text-dim);line-height:1.5;">30 dias de acesso · 1.000 consultas IA/mês com Claude Haiku 4.5 incluído + XML ilimitado.</div>
+            </div>
+            <button type="button" onclick="return window.iniciarPagoBRL(event, this, 'mensual_197')" style="width:100%;background:var(--surface);color:var(--text);border:1.5px solid var(--green);border-radius:9px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;">Ativar Mensal (R$ 197) →</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin-top:12px;text-align:center;">🔒 Pagamento em reais (Pix ou Cartão) · Sem fidelidade e ativação automática.</div>
+      </div>`;
+    m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+    document.body.appendChild(m);
+  }
+  m.style.display = 'flex';
+};
+
+window.iniciarPagoBRL = async function (ev, triggerBtn, planTipo = 'trimestral_447') {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  const btn = triggerBtn || document.getElementById('brl-pay-trimestral') || document.getElementById('brl-pay-mensual');
+  const origHtml = btn ? btn.innerHTML : '';
+  const sesion = obtenerSesionFiscoIA();
+  const email = (sesion && sesion.email ? String(sesion.email).trim().toLowerCase() : '');
+  const nombre = (sesion && sesion.nombre ? String(sesion.nombre).trim() : 'Escritório Brasil');
+  const esTrim = planTipo.includes('trimestral') || planTipo.includes('447');
+  const etiqueta = esTrim ? 'Plano Trimestral (R$ 447 / 3 meses)' : 'Plano Mensal (R$ 197/mês)';
+  if (!email) {
+    alert('Primeiro faça login com Google para vincular sua assinatura à sua conta.');
+    const m = document.getElementById('modal-planes-brl'); if (m) m.style.display = 'none';
+    changeKey();
+    return false;
+  }
+  if (btn) { btn.style.pointerEvents = 'none'; btn.style.opacity = '0.78'; btn.textContent = '⏳ Preparando checkout BRL...'; }
+  try {
+    const resp = await fetch(FISCOIA_BR_CHECKOUT_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, nombre, moneda: 'BRL', plan: planTipo })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok && data && data.ok && data.checkout_url) {
+      if (btn) btn.textContent = `✓ Abrindo ${etiqueta}...`;
+      window.open(data.checkout_url, '_blank', 'noopener');
+      return false;
+    }
+    const msg = (data && data.error) || 'Checkout automático em BRL pronto para ativação.';
+    if (confirm(msg + `\n\nDeseja abrir o WhatsApp direto para receber seu Pix / link de pagamento do ${etiqueta} e ativar na hora?`)) {
+      window.open('https://wa.me/5493435344597?text=' + encodeURIComponent(`Olá! Quero ativar o FiscoIA Brasil — ${etiqueta} para minha conta ${email}`), '_blank', 'noopener');
+    }
+  } catch (_) {
+    if (confirm(`Não foi possível conectar ao checkout neste instante.\n\nDeseja abrir o WhatsApp para receber o Pix / link do ${etiqueta} na hora?`)) {
+      window.open('https://wa.me/5493435344597?text=' + encodeURIComponent(`Olá! Quero ativar o FiscoIA Brasil — ${etiqueta} para ${email}`), '_blank', 'noopener');
+    }
+  } finally {
+    if (btn) setTimeout(() => { btn.style.pointerEvents = ''; btn.style.opacity = ''; btn.innerHTML = origHtml; }, 1200);
+  }
+  return false;
+};
+
+// === INICIALIZAÇÃO LEVE SEM TRAVAMENTOS ===
+(function initApp() {
+  applyTheme(localStorage.getItem('fiscoia_br_theme') || 'light');
+  const sesion = obtenerSesionFiscoIA();
+  if (sesion && sesion.email) {
+    mostrarUsuarioLogueado(sesion);
+    if (sesion.acceso !== false && sesion.codigoAcceso) document.getElementById('onboarding').style.display = 'none';
+  }
+  inicializarGoogleLogin();
+
+  setTimeout(() => {
+    try { renderVencimientos(); } catch (_) {}
+    try { revalidarUsuario(); } catch (_) {}
+  }, 600);
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('pago') === 'aprobado') {
+      setTimeout(() => {
+        alert('✅ Pagamento confirmado! Seu plano e suas 1.000 consultas IA/mês no FiscoIA Brasil já estão ativos.');
+        if (window.history && window.history.replaceState) window.history.replaceState({}, document.title, window.location.pathname);
+        revalidarUsuario();
+      }, 600);
+    }
+  } catch (_) {}
+})();
+</script>
+<script src="./carpetas-clientes.js" defer></script>
+<script src="./bot-widget.js" defer></script>
+<script src="./tracker.js" defer></script>
+  <footer style="text-align:center;padding:12px 16px 22px;font-size:12.5px;opacity:.75;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
+    <a href="./index.html" style="color:inherit;text-decoration:underline;">← Início</a>
+    <a href="./guia-completa.html" style="color:inherit;text-decoration:underline;">📚 Guia Completo</a>
+    <a href="./terminos.html" style="color:inherit;text-decoration:underline;">🔒 Termos e LGPD</a>
+  </footer>
+</body>
+</html>

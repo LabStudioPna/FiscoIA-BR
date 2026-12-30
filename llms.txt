@@ -1,0 +1,29 @@
+# FiscoIA Brasil — Escritório Fiscal com Inteligência Artificial (RFB · SPED · NF-e · Reforma Tributária)
+
+> FiscoIA Brasil (https://labstudiopna.github.io/FiscoIA-BR/) é uma plataforma SaaS desenvolvida pela LABStudio.pna para escritórios contábeis, contadores (CRC), BPO financeiro, MEIs e PMEs no Brasil.
+
+## O que o FiscoIA Brasil faz
+- **Processamento em lote de até 50 documentos fiscais (XML NF-e/NFC-e/CT-e, DANFE PDF ou fotos em R$):** arquivos XML são lidos 100% localmente no navegador em milissegundos sem gastar cota de IA; DANFEs PDF, NFS-e e recibos são extraídos via IA (CNPJ, Chave de Acesso 44 dígitos, CFOP, NCM, CST/CSOSN, BC ICMS, ICMS, ICMS-ST, IPI, PIS, COFINS, ISS, Retenções IRRF/CSRF 4,65%/INSS e IBS/CBS da Reforma Tributária).
+- **Pastas Mensais (`YYYY-MM`) e Trimestrais (`Q1–Q4`) por Cliente (CNPJ):** acumula notas sem duplicidade (Chave 44 dígitos ou CNPJ+Série+Número), monitora automaticamente o **Semáforo RBT12** (MEI R$ 81 mil · Sublimite Simples Nacional R$ 3,6M · Teto R$ 4,8M) e gera Excel (`.xlsx`) ou ZIP consolidado do cliente e do escritório inteiro.
+- **Exportação direta para o ecossistema contábil brasileiro:** Excel (`.xlsx`), **Domínio Sistemas (Thomson Reuters)**, **Questor**, **Alterdata**, **Fortes / Contmatic**, **Conta Azul / Omie** e pré-auditoria **SPED Fiscal Registro C100 (`.txt`)**.
+- **Cruzamento automático XML/SPED/SIEG/Qive (custo 0 de IA):** cruza CSV/Excel do SEFAZ, SIEG, Qive (Arquivei) ou arquivo `.txt` SPED EFD-ICMS/IPI (Registro C100) contra o lote para identificar notas faltantes, duplicadas e divergências de ICMS/PIS/COFINS.
+- **Validação local de Chave de Acesso (44 dígitos) + QR Code NFC-e/SEFAZ + Consulta CNPJ em tempo real (BrasilAPI).**
+- **Ferramentas tributárias 2026–2027 integradas:** Calendário Fiscal RFB/SEFAZ (PGDAS-D/DAS, eSocial, EFD-Reinf, DCTFWeb/MIT, FGTS Digital, EFD-Contribuições, EFD-ICMS/IPI, DEFIS, ECD, ECF), **Simulador Simples Nacional (Anexos I–V + Fator R 28%) vs. Lucro Presumido vs. Lucro Real + Reforma Tributária IBS/CBS (LC 214/2025)**, Câmbio BRL (PTAX/Referência) e **Tabela ICMS 2026 dos 27 Estados (26 UFs + DF)** + DIFAL e Retenções na Fonte.
+- **Instalável como App PWA:** funciona em PC, Mac, Android e iPhone sem instalar programas pesados.
+
+## Privacidade e LGPD (Lei nº 13.709/2018)
+- **Nunca solicita Certificado Digital A1/A3, senha Gov.br nem procuração e-CAC.**
+- **Arquitetura zero-logs:** documentos enviados à IA trafegam criptografados por HTTPS via proxy privado para Claude Haiku 4.5 sem gravação em disco nem logs de execução. Arquivos XML e pastas de clientes vivem 100% localmente no navegador do contador.
+
+## Planos e Teste Grátis (BRL / Pix)
+- **Teste grátis:** 5 dias corridos (até 50 consultas IA + leitura ilimitada local de XML), sem cartão de crédito e sem API key própria. Acesso em 10 segundos com Google Sign-In.
+- **Plano Mensal Pro:** R$ 197/mês (1.000 consultas IA/mês com motor Anthropic incluído, sem fidelidade).
+- **Plano Trimestral Escritório (3 meses — Recomendado):** R$ 447 por trimestre (equivale a R$ 149/mês, economia de R$ 144). Pagamento via Pix ou Cartão em reais.
+
+## Links Oficiais
+- Site público: https://labstudiopna.github.io/FiscoIA-BR/
+- Escritório Fiscal IA: https://labstudiopna.github.io/FiscoIA-BR/agente-contador.html
+- Guia Completo passo a passo: https://labstudiopna.github.io/FiscoIA-BR/guia-completa.html
+- Termos e Privacidade LGPD: https://labstudiopna.github.io/FiscoIA-BR/terminos.html
+- Suporte WhatsApp 24/7: https://wa.me/5493435344597
+- E-mail: labstudio.pna@gmail.com

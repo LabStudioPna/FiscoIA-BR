@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://vps-6064485-x.dattaweb.com; base-uri 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
+  <title>Guia Completo do FiscoIA Brasil — XML NF-e, SPED C100, Simples Nacional, Fator R e Reforma Tributária</title>
+  <meta name="description" content="Manual prático e roadmap em 5 dias para dominar o FiscoIA Brasil: leitura local de XML NF-e/CT-e (0 cota IA), lotes de 50 DANFEs PDF, pastas por CNPJ, simulador Simples/Fator R/IBS-CBS e exportação para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://labstudiopna.github.io/FiscoIA-BR/guia-completa.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://labstudiopna.github.io/FiscoIA-BR/guia-completa.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://labstudiopna.github.io/FiscoIA-BR/guia-completa.html">
+  <meta property="og:title" content="Guia Completo do FiscoIA Brasil — Escritório Fiscal com IA">
+  <meta property="og:description" content="Feche a apuração mensal do seu escritório em minutos: XML NF-e local, DANFE PDF, cruzamento SPED C100, Fator R e exportação para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.">
+  <meta property="og:image" content="https://labstudiopna.github.io/FiscoIA-BR/og-image.png">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="icon" href="./favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0A101C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FiscoIA BR">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #1B3A6B;
+      --navy-dark: #102544;
+      --blue: #2563EB;
+      --green: #10B981;
+      --green-dark: #059669;
+      --teal: #0F766E;
+      --amber: #D97706;
+      --bg-page: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --text: #0F172A;
+      --mid: #475569;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg-page: #0A101C;
+      --surface: #111A2A;
+      --surface-2: #182338;
+      --text: #EAF0F8;
+      --mid: #A3B3C9;
+      --muted: #7C8EA8;
+      --border: #1F2C40;
+      --border-strong: #2E405C;
+      --shadow: none;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--bg-page); color: var(--text); line-height: 1.65; font-size: 15.5px; transition: background .2s, color .2s; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    [data-theme="dark"] a { color: #60A5FA; }
+    code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; color: var(--teal); }
+    [data-theme="dark"] code { color: #34D399; }
+
+    .topbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    [data-theme="dark"] .topbar { background: rgba(10,16,28,0.92); }
+    .topbar-inner { max-width: 1140px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none !important; }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    .brand em { font-style: normal; color: var(--green); }
+    .top-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 500; }
+    .top-links a { color: var(--mid); }
+    .top-links a:hover { color: var(--text); text-decoration: none; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 9px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: transform .12s, background .15s, border-color .15s; text-decoration: none !important; white-space: nowrap; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--navy); color: #fff !important; }
+    .btn-primary:hover { background: var(--navy-dark); }
+    [data-theme="dark"] .btn-primary { background: var(--green); color: #062118 !important; }
+    .btn-outline { background: var(--surface); color: var(--text) !important; border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--navy); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; cursor: pointer; font-size: 15px; color: var(--text); }
+
+    .hero { background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, #0F5132 100%); color: #fff; padding: 56px 20px 48px; }
+    .hero-inner { max-width: 960px; margin: 0 auto; text-align: center; }
+    .hero-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6EE7B7; margin-bottom: 12px; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(30px, 4.6vw, 46px); line-height: 1.15; margin-bottom: 14px; }
+    .hero p { font-size: clamp(15px, 1.8vw, 17.5px); color: rgba(255,255,255,0.88); max-width: 720px; margin: 0 auto 24px; }
+    .search-wrap { max-width: 560px; margin: 0 auto 22px; position: relative; }
+    .search-input { width: 100%; padding: 13px 18px 13px 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; font-family: var(--sans); font-size: 14.5px; outline: none; backdrop-filter: blur(6px); }
+    .search-input::placeholder { color: rgba(255,255,255,0.72); }
+    .search-input:focus { background: rgba(255,255,255,0.2); border-color: #6EE7B7; }
+    .search-ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); opacity: .85; font-size: 16px; }
+    .hero-ctas { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn-hero-green { background: var(--green); color: #052016 !important; }
+    .btn-hero-green:hover { background: #34D399; }
+    .btn-hero-ghost { background: rgba(255,255,255,0.12); color: #fff !important; border-color: rgba(255,255,255,0.28); }
+    .btn-hero-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    .layout { max-width: 1140px; margin: 0 auto; padding: 36px 20px 80px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .sidebar { position: sticky; top: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .sidebar-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 10px; }
+    .toc-list { list-style: none; display: grid; gap: 4px; }
+    .toc-list a { display: block; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--mid); text-decoration: none; }
+    .toc-list a:hover { background: var(--surface-2); color: var(--text); }
+    .sidebar-progress { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--mid); }
+    .prog-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0 6px; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--navy), var(--green)); transition: width .25s ease; }
+
+    .content section { margin-bottom: 52px; scroll-margin-top: 84px; }
+    .sec-eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--green-dark); margin-bottom: 6px; display: block; }
+    [data-theme="dark"] .sec-eyebrow { color: #34D399; }
+    .content h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 31px); color: var(--text); margin-bottom: 12px; line-height: 1.22; }
+    .content h3 { font-size: 18px; font-weight: 700; color: var(--text); margin: 22px 0 8px; }
+    .lead-p { color: var(--mid); font-size: 15.5px; margin-bottom: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .callout { padding: 15px 18px; border-radius: 10px; font-size: 14.5px; margin: 16px 0; border: 1px solid var(--border); background: var(--surface-2); }
+    .callout-green { border-left: 4px solid var(--green); }
+    .callout-navy { border-left: 4px solid var(--navy); }
+
+    .step-list { display: grid; gap: 14px; margin: 18px 0; }
+    .step-card { display: grid; grid-template-columns: 40px 1fr; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .step-num { width: 40px; height: 40px; border-radius: 10px; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+    [data-theme="dark"] .step-num { background: var(--green); color: #052016; }
+    .step-card h4 { font-size: 16px; margin-bottom: 5px; }
+    .step-card p { font-size: 14.5px; color: var(--mid); }
+
+    .roadmap-level { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .level-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .level-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(27,58,107,0.1); color: var(--navy); }
+    [data-theme="dark"] .level-badge { background: rgba(16,185,129,0.16); color: #34D399; }
+    .level-time { font-size: 12.5px; font-family: var(--mono); color: var(--muted); }
+    .task-list { list-style: none; display: grid; gap: 10px; }
+    .task-item label { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; font-size: 14.5px; color: var(--text); padding: 6px 8px; border-radius: 8px; transition: background .15s; }
+    .task-item label:hover { background: var(--surface-2); }
+    .task-item input[type="checkbox"] { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+    .task-item.done label span { text-decoration: line-through; color: var(--muted); }
+    .task-meta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; text-decoration: none !important; }
+
+    .tab-guide-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .tab-pill { display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--surface-2); color: var(--navy); margin-bottom: 8px; }
+    [data-theme="dark"] .tab-pill { color: #93C5FD; }
+    .tab-guide-card p { font-size: 14px; color: var(--mid); margin-top: 6px; }
+    .tab-guide-card ul { margin: 10px 0 0 18px; font-size: 13.8px; color: var(--mid); }
+    .tab-guide-card li { margin-bottom: 5px; }
+
+    .prompt-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .prompt-box { font-family: var(--mono); font-size: 12.8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); white-space: pre-wrap; line-height: 1.5; }
+
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
+    details.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    details.faq summary::after { content: '+'; font-size: 18px; color: var(--green); font-weight: 700; }
+    details.faq[open] summary::after { content: '−'; }
+    details.faq p { margin-top: 10px; font-size: 14.5px; color: var(--mid); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--mid); }
+    tr:last-child td { border-bottom: none; }
+
+    .hidden-search { display: none !important; }
+    #search-empty { text-align: center; padding: 36px 20px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--mid); margin-bottom: 24px; }
+
+    footer { border-top: 1px solid var(--border); padding: 34px 20px; text-align: center; color: var(--muted); font-size: 13.5px; background: var(--surface); }
+    .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; font-weight: 500; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .top-links { display: none; }
+    }
+    @media print {
+      .topbar, .sidebar, .hero-ctas, .search-wrap, .btn { display: none !important; }
+      .layout { display: block; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand">
+        <img src="./favicon.svg" alt="FiscoIA Brasil">
+        Fisco<em>IA</em> <span style="font-family:var(--mono);font-size:12px;opacity:.75;">BR</span>
+      </a>
+      <nav class="top-links" aria-label="Navegação do guia">
+        <a href="#roadmap">Roadmap 5 dias</a>
+        <a href="#modulos">Os 7 módulos</a>
+        <a href="#prompts">Prompts RFB/SPED</a>
+        <a href="#planes">Planos (R$)</a>
+        <a href="#faq">Ajuda</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
+        <button class="btn btn-outline btn-sm" onclick="descargarPDF()">📄 PDF</button>
+        <a href="./agente-contador.html" class="btn btn-primary btn-sm">Abrir Agente →</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">🇧🇷 Manual Oficial · FiscoIA Brasil (RFB · SPED · NF-e · Reforma Tributária)</span>
+      <h1>Guia Completo e Roadmap para Dominar o FiscoIA Brasil do Zero</h1>
+      <p>Leia lotes de até 50 XMLs NF-e (custo zero de IA) e DANFEs PDF em R$, cruze SPED C100 / SIEG / Qive, simule Simples Nacional, Fator R e IBS/CBS e exporte direto para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.</p>
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="search" class="search-input" placeholder="Pesquisar no guia (ex.: XML, SPED C100, Fator R, IBS, CBS, Domínio, ICMS, LGPD...)" oninput="filtrarGuia(this.value)" aria-label="Pesquisar no guia">
+      </div>
+      <div class="hero-ctas">
+        <a href="./agente-contador.html" class="btn btn-hero-green">🚀 Abrir FiscoIA Brasil (5 dias grátis)</a>
+        <a href="#roadmap" class="btn btn-hero-ghost">🗺️ Começar Roadmap de 5 dias</a>
+        <a href="./index.html" class="btn btn-hero-ghost">← Voltar ao início</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Conteúdo do guia</div>
+      <ul class="toc-list">
+        <li><a href="#que-es">1. O que é o FiscoIA Brasil?</a></li>
+        <li><a href="#primer-acceso">2. Acesso em 10 segundos</a></li>
+        <li><a href="#roadmap">3. Roadmap em 5 dias</a></li>
+        <li><a href="#modulos">4. Os 7 módulos</a></li>
+        <li><a href="#carpetas-pwa">5. Pastas CNPJ e App PWA</a></li>
+        <li><a href="#prompts">6. Prompts prontos Brasil</a></li>
+        <li><a href="#planes">7. Planos em Reais (R$)</a></li>
+        <li><a href="#faq">8. O que faço se...?</a></li>
+        <li><a href="#glosario">9. Glossário fiscal BR</a></li>
+      </ul>
+      <div class="sidebar-progress">
+        <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--text);">
+          <span>Seu progresso</span>
+          <span id="prog-text">0 / 15</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+          <small id="prog-pct">0% concluído</small>
+          <button type="button" onclick="resetRoadmap()" style="background:none;border:none;color:var(--muted);font-size:11.5px;cursor:pointer;text-decoration:underline;">Zerar</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content" id="guide-content">
+      <div id="search-empty" class="hidden-search">Nenhum resultado encontrado para sua busca. Tente termos como <strong>XML</strong>, <strong>Fator R</strong>, <strong>SPED</strong>, <strong>Domínio</strong> ou <strong>LGPD</strong>.</div>
+
+      <!-- 1. O QUE É -->
+      <section id="que-es" class="searchable">
+        <span class="sec-eyebrow">01 · Visão Geral</span>
+        <h2>O que é o FiscoIA Brasil e por que ele acelera seu escritório?</h2>
+        <p class="lead-p">O FiscoIA Brasil é o copiloto fiscal e contábil criado especialmente para a rotina do contador brasileiro (CRC), unindo leitura instantânea local de XML NF-e/CT-e com inteligência artificial treinada na legislação da Receita Federal, SEFAZ e Reforma Tributária.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>⚡ XML local (0 IA) + Lote de 50 PDFs</h3>
+            <p style="font-size:14px;color:var(--mid);margin-top:6px;">XMLs de NF-e, NFC-e e CT-e são processados no seu navegador em milissegundos sem gastar cota IA. PDFs de DANFE, NFS-e e recibos são extraídos via IA.</p>
+          </div>
+          <div class="card">
+            <h3>🔗 Pontes pro seu ERP atual</h3>
+            <p style="font-size:14px;color:var(--mid);margin-top:6px;">Exporta em 1 clique para Excel, Domínio Sistemas, Questor, Alterdata, Fortes/Contmatic, Conta Azul/Omie e pré-auditoria SPED C100.</p>
+          </div>
+          <div class="card">
+            <h3>🔒 LGPD Zero-Logs</h3>
+            <p style="font-size:14px;color:var(--mid);margin-top:6px;">Sem Certificado A1/A3, sem senha Gov.br e sem gravação de notas em servidor. Pastas por CNPJ ficam 100% locais no seu PC.</p>
+          </div>
+        </div>
+        <div class="callout callout-green">
+          <strong>Lembrete profissional (CRC):</strong> o FiscoIA Brasil automatiza a conferência repetitiva, cálculos orientativos e minutas técnicas. A validação final e a transmissão oficial ao e-CAC / SEFAZ permanecem sempre sob responsabilidade do contador.
+        </div>
+      </section>
+
+      <!-- 2. PRIMEIRO ACESSO -->
+      <section id="primer-acceso" class="searchable">
+        <span class="sec-eyebrow">02 · Primeiro Acesso</span>
+        <h2>Entre em 10 segundos sem instalar nada nem cadastrar cartão</h2>
+        <div class="step-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <h4>Clique em "Continuar com Google" no Escritório Fiscal</h4>
+              <p>Acesse <a href="./agente-contador.html">agente-contador.html</a> e clique no botão do Google. O sistema ativa automaticamente seu <strong>Teste Grátis de 5 dias (50 consultas IA + XML ilimitado)</strong>.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <h4>Chave pessoal <code>FIA-XXXX-XXXX-XXXX-XXXX</code> automática</h4>
+              <p>Sua chave nominal vinculada ao seu e-mail é preenchida sozinha e também enviada ao seu Gmail. Não é necessário criar conta na Anthropic nem configurar API keys.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <h4>Acompanhe seu saldo no topo da tela</h4>
+              <p>No cabeçalho você vê o status <code>Agente ativo</code>, o seletor de tema <code>🌙/☀️</code> e seu contador de consultas (ex.: <code>Teste · 3/50 (5d)</code> ou <code>Pro · 142/1000</code>).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROADMAP 5 DIAS -->
+      <section id="roadmap" class="searchable">
+        <span class="sec-eyebrow">03 · Roteiro Prático</span>
+        <h2>Roadmap de 5 dias para colocar o FiscoIA na rotina do escritório</h2>
+        <p class="lead-p">Marque cada tarefa conforme concluir — seu progresso fica salvo automaticamente no navegador.</p>
+
+        <div class="roadmap-level">
+          <div class="level-head">
+            <span class="level-badge">DIA 1 · Primeiros 15 minutos</span>
+            <span class="level-time">Login + 1ª Nota + Atalhos</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><label><input type="checkbox" data-task="d1-1"><span><strong>Entrar com Google e confirmar a chave FIA-...</strong><span class="task-meta">Ativa 5 dias grátis + 50 consultas IA sem cartão.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d1-2"><span><strong>Clicar em "✨ Testar com NF-e brasileira de exemplo"</strong><span class="task-meta">Veja em segundos a extração de ICMS, PIS/COFINS, IBS/CBS e checagem de Chave 44 dígitos.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d1-3"><span><strong>Subir uma nota fiscal real (XML NF-e, DANFE PDF ou foto de NFS-e)</strong><span class="task-meta">Teste a validação local da Chave de 44 dígitos e QR Code SEFAZ.</span></span></label></li>
+          </ul>
+        </div>
+
+        <div class="roadmap-level">
+          <div class="level-head">
+            <span class="level-badge">DIA 2 · Carteira de Clientes e Pastas CNPJ</span>
+            <span class="level-time">15 minutos</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><label><input type="checkbox" data-task="d2-1"><span><strong>Cadastrar 2 ou 3 clientes na aba Clientes usando Consulta CNPJ automática</strong><span class="task-meta">Digite apenas o CNPJ e clique em "🔍 Buscar CNPJ" para preencher Razão Social, UF e CNAE via BrasilAPI.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d2-2"><span><strong>Selecionar a pasta ativa no topo do Chat ("📁 Somar à pasta")</strong><span class="task-meta">Todas as notas analisadas entram sem duplicidade na pasta YYYY-MM e Q1–Q4 do cliente.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d2-3"><span><strong>Conferir o Semáforo RBT12 (MEI R$ 81k / Sublimite R$ 3,6M / Teto R$ 4,8M)</strong><span class="task-meta">Acompanhe o faturamento acumulado do cliente antes de virar o mês.</span></span></label></li>
+          </ul>
+        </div>
+
+        <div class="roadmap-level">
+          <div class="level-head">
+            <span class="level-badge">DIA 3 · Lotes de 50 Notas, XMLs e Cruzamento SPED</span>
+            <span class="level-time">20 minutos</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><label><input type="checkbox" data-task="d3-1"><span><strong>Arrastar uma pasta de XMLs NF-e/CT-e na aba Notas e Lotes</strong><span class="task-meta">Extração instantânea 100% local com custo ZERO de consultas IA!</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d3-2"><span><strong>Exportar o lote para o seu sistema (Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie ou SPED C100)</strong><span class="task-meta">Baixe em 1 clique e valide o layout no seu ERP contábil.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d3-3"><span><strong>Testar o Cruzamento SPED C100 (.txt) ou CSV do SIEG / Qive (Arquivei)</strong><span class="task-meta">Detecte notas faltantes, duplicidades e diferenças de ICMS sem gastar cota IA.</span></span></label></li>
+          </ul>
+        </div>
+
+        <div class="roadmap-level">
+          <div class="level-head">
+            <span class="level-badge">DIA 4 · Planejamento Tributário e Tabelas 2026</span>
+            <span class="level-time">15 minutos</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><label><input type="checkbox" data-task="d4-1"><span><strong>Simular Simples Nacional + Fator R (28%) vs. Presumido e Real</strong><span class="task-meta">Na aba Calendário RFB, teste a economia ao migrar do Anexo V (15,5%) para o Anexo III (6%).</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d4-2"><span><strong>Proietar o impacto da Reforma Tributária (IBS 0,1% + CBS 0,9% em 2026 e CBS 2027)</strong><span class="task-meta">Clique em "Pedir parecer tributário à IA" para gerar um resumo pronto para o cliente.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d4-3"><span><strong>Consultar a Tabela ICMS 2026 dos 27 Estados + Calculadora de DIFAL e Câmbio BRL</strong><span class="task-meta">Na aba Câmbio e ICMS 27 UFs, confira alíquotas internas com FCP e retenções PCC/IRRF/INSS.</span></span></label></li>
+          </ul>
+        </div>
+
+        <div class="roadmap-level">
+          <div class="level-head">
+            <span class="level-badge">DIA 5 · Operação em Equipe e App Instalado</span>
+            <span class="level-time">10 minutos</span>
+          </div>
+          <ul class="task-list">
+            <li class="task-item"><label><input type="checkbox" data-task="d5-1"><span><strong>Testar o Backup Multi-PC ("Exportar Escritório .json")</strong><span class="task-meta">Compartilhe toda a carteira e pastas com auxiliares ou outro computador em 2 cliques.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d5-2"><span><strong>Instalar o FiscoIA Brasil como App (PWA) no PC ou celular</strong><span class="task-meta">Clique no botão "📲 App" no topo da landing ou no rodapé do Bot 24/7.</span></span></label></li>
+            <li class="task-item"><label><input type="checkbox" data-task="d5-3"><span><strong>Escolher seu plano em Reais (Mensal R$ 197 ou Trimestral R$ 447)</strong><span class="task-meta">Libere 1.000 consultas IA/mês e suporte prioritário nos dias de fechamento.</span></span></label></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. OS 7 MÓDULOS -->
+      <section id="modulos" class="searchable">
+        <span class="sec-eyebrow">04 · Mapa da Ferramenta</span>
+        <h2>Os 7 módulos do Escritório Fiscal Brasil</h2>
+        <div class="grid-2">
+          <div class="tab-guide-card">
+            <span class="tab-pill">1 · Chat Fiscal IA</span>
+            <h4>Consultor Tributário + Leitor de Documentos</h4>
+            <p>Tire dúvidas de RFB, SEFAZ, Simples, Lucro Presumido/Real, SPED e Reforma Tributária, ou anexe DANFE PDF, NFS-e, XML e fotos.</p>
+            <ul>
+              <li>Atalhos de 1 clique: WhatsApp de DAS/Guia, Checklist Reforma 2026, Fator R e Defesa/Impugnação RFB.</li>
+              <li>Exportação direta da resposta em Excel (<code>.xlsx</code>) e Relatório PDF.</li>
+            </ul>
+          </div>
+          <div class="tab-guide-card">
+            <span class="tab-pill">2 · Notas e Lotes</span>
+            <h4>Lote de 50 Notas + XML Grátis + Cruzamento SPED</h4>
+            <p>Processe dezenas de notas de uma só vez e cruze contra o SPED EFD-ICMS/IPI (<code>.txt</code> Registro C100) ou CSV do SIEG/Qive.</p>
+            <ul>
+              <li>Arquivos <code>.xml</code> (NF-e/NFC-e/CT-e) são lidos localmente sem gastar consultas IA.</li>
+              <li>Pontes diretas: Domínio, Questor, Alterdata, Fortes, Conta Azul/Omie e SPED C100.</li>
+            </ul>
+          </div>
+          <div class="tab-guide-card">
+            <span class="tab-pill">3 · Gráficos</span>
+            <h4>Painel Visual Fiscal em Reais (R$)</h4>
+            <p>Visualize Faturamento × Compras/Despesas, distribuição por tributo (ICMS, PIS/COFINS, ISS, IBS/CBS) e retenções na fonte por período.</p>
+          </div>
+          <div class="tab-guide-card">
+            <span class="tab-pill">4 · Calendário RFB + Simulador</span>
+            <h4>Obrigações Acessórias &amp; Planejamento Tributário</h4>
+            <p>Prazos oficiais (DAS/PGDAS-D, eSocial, EFD-Reinf, DCTFWeb/MIT, FGTS Digital, EFD-Contribuições, SPED Fiscal, DEFIS, ECD, ECF) + Simulador completo Simples / Fator R / Presumido / Real / IBS-CBS.</p>
+          </div>
+          <div class="tab-guide-card">
+            <span class="tab-pill">5 · Câmbio e ICMS 27 UFs</span>
+            <h4>PTAX BRL + Tabela ICMS 2026 + DIFAL + Retenções</h4>
+            <p>Conversor de invoices internacionais para BRL (CPC 02), alíquotas internas de ICMS 2026 dos 26 Estados + DF (com FCP), calculadora de DIFAL e tabela de retenções (IRRF, CSRF 4,65%, INSS, ISS).</p>
+          </div>
+          <div class="tab-guide-card">
+            <span class="tab-pill">6 &amp; 7 · Clientes e Pastas CNPJ</span>
+            <h4>CRM Local + Pastas YYYY-MM / Q1–Q4 + ZIP</h4>
+            <p>Cadastro rápido com Consulta CNPJ via BrasilAPI, pastas organizadas por competência sem duplicidade, Semáforo RBT12 e exportação ZIP consolidada.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PASTAS E PWA -->
+      <section id="carpetas-pwa" class="searchable">
+        <span class="sec-eyebrow">05 · Organização e Mobilidade</span>
+        <h2>Pastas por Cliente (CNPJ) e App Instalável (PWA)</h2>
+        <div class="card">
+          <p style="margin-bottom:12px;">Sempre que você escolher um cliente em <strong>📁 Somar à pasta</strong> (no Chat ou em Notas e Lotes), cada nota extraída é agrupada automaticamente na competência <code>YYYY-MM</code> e no trimestre <code>Q1–Q4</code> correspondente — com prevenção automática de duplicidades pela Chave de Acesso (44 dígitos) ou CNPJ + Série + Número.</p>
+          <p style="margin-bottom:12px;">Dentro da pasta você pode baixar com 1 clique um <strong>ZIP completo do cliente</strong> contendo: Excel consolidado, arquivos prontos para Domínio, Questor, Alterdata, Fortes, Conta Azul/Omie e pré-auditoria SPED Registro C100 — ou baixar o <strong>ZIP do escritório inteiro</strong> de uma competência.</p>
+          <p><strong>Instalar como App:</strong> no Android/PC (Chrome ou Edge) clique em <em>Instalar aplicativo</em>; no iPhone (Safari) toque em <em>Compartilhar → Adicionar à Tela de Início</em>.</p>
+        </div>
+      </section>
+
+      <!-- 6. PROMPTS PRONTOS -->
+      <section id="prompts" class="searchable">
+        <span class="sec-eyebrow">06 · Prompts Prontos</span>
+        <h2>6 prompts profissionais para copiar e colar no Chat IA</h2>
+        <div class="grid-2">
+          <div class="prompt-card">
+            <h4>1. Mensagem WhatsApp de fechamento (DAS / Guias)</h4>
+            <div class="prompt-box" id="p1">Redija uma mensagem clara, educada e profissional em português do Brasil para enviar por WhatsApp a um cliente informando as guias do mês (DAS Simples Nacional, FGTS Digital e DARF DCTFWeb). Deixe marcadores [entre colchetes] para faturamento, alíquota efetiva, valores e vencimento dia 20.</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p1', this)">📋 Copiar prompt</button>
+          </div>
+          <div class="prompt-card">
+            <h4>2. Análise de Fator R (Anexo V → Anexo III)</h4>
+            <div class="prompt-box" id="p2">Tenho um cliente prestador de serviços (CNAE de TI/engenharia) com RBT12 de R$ 480.000,00 e folha + pró-labore nos últimos 12 meses de R$ 110.000,00. Calcule o Fator R atual, quanto falta de pró-labore para atingir 28% e compare a economia real entre ficar no Anexo V ou migrar para o Anexo III (incluindo INSS 11% e IRRF sobre o pró-labore).</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p2', this)">📋 Copiar prompt</button>
+          </div>
+          <div class="prompt-card">
+            <h4>3. Conferência de Retenções na Fonte (NFS-e)</h4>
+            <div class="prompt-box" id="p3">Analise uma NFS-e de serviços de consultoria empresarial prestados por empresa do Lucro Presumido para outra PJ (Lucro Real) no valor bruto de R$ 12.000,00. Detalhe as retenções obrigatórias (IRRF 1,5%, CSRF/PCC 4,65% = PIS 0,65% + COFINS 3% + CSLL 1%, ISS e INSS se aplicável), códigos DARF/EFD-Reinf (série R-4020) e valor líquido a pagar.</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p3', this)">📋 Copiar prompt</button>
+          </div>
+          <div class="prompt-card">
+            <h4>4. Checklist Reforma Tributária 2026–2027 (LC 214/2025)</h4>
+            <div class="prompt-box" id="p4">Monte um checklist prático para enviar aos sócios de clientes do Lucro Presumido e Simples Nacional explicando: 1) O destaque informativo de CBS (0,9%) e IBS (0,1%) na NF-e em 2026, 2) A entrada da CBS substituindo PIS/COFINS em 2027, 3) Impacto de créditos de IBS/CBS para clientes B2B optantes pelo Simples Nacional (recolhimento por fora vs. por dentro).</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p4', this)">📋 Copiar prompt</button>
+          </div>
+          <div class="prompt-card">
+            <h4>5. Cálculo de DIFAL + FCP em venda interestadual</h4>
+            <div class="prompt-box" id="p5">Calcule o ICMS interestadual e o DIFAL (incluindo FCP se houver) para uma venda de mercadoria nacional de São Paulo (SP) para consumidor final não contribuinte no Rio de Janeiro (RJ) no valor de R$ 10.000,00. Mostre o cálculo base dupla (por dentro) conforme LC 190/2022 e a guia GNRE/DARE correspondente.</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p5', this)">📋 Copiar prompt</button>
+          </div>
+          <div class="prompt-card">
+            <h4>6. Minuta de Impugnação / Regularização Malha Fiscal</h4>
+            <div class="prompt-box" id="p6">Prepare uma minuta formal de petição/esclarecimento técnico para atendimento a intimação da Receita Federal (ou malha fiscal PGDAS-D / divergência DCTFWeb × EFD-Reinf). Inclua campos [entre colchetes] para CNPJ, nº do processo/termo, competência, fundamentação legal e documentos anexos.</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copiarPrompt('p6', this)">📋 Copiar prompt</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PLANOS -->
+      <section id="planes" class="searchable">
+        <span class="sec-eyebrow">07 · Planos e Cotas</span>
+        <h2>Planos transparentes em Reais (Pix ou Cartão)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plano</th>
+                <th>Valor (BRL)</th>
+                <th>Consultas IA</th>
+                <th>XML Local &amp; SPED</th>
+                <th>Vigência</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Teste Grátis</strong></td>
+                <td>R$ 0 (sem cartão)</td>
+                <td>Até 50 consultas IA</td>
+                <td>Ilimitado (0 cota IA)</td>
+                <td>5 dias corridos</td>
+              </tr>
+              <tr>
+                <td><strong>Plano Mensal Pro</strong></td>
+                <td>R$ 197 / mês</td>
+                <td>1.000 consultas IA/mês</td>
+                <td>Ilimitado (0 cota IA)</td>
+                <td>30 dias · sem fidelidade</td>
+              </tr>
+              <tr>
+                <td><strong>Plano Trimestral Escritório ⭐</strong></td>
+                <td><strong>R$ 447 / 3 meses</strong> (R$ 149/mês · -R$ 144)</td>
+                <td>1.000 consultas IA/mês</td>
+                <td>Ilimitado (0 cota IA)</td>
+                <td>90 dias contínuos</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. FAQ / AJUDA -->
+      <section id="faq" class="searchable">
+        <span class="sec-eyebrow">08 · Solução de Problemas</span>
+        <h2>O que faço se...?</h2>
+        <details class="faq">
+          <summary>Subi um XML de NF-e e apareceu "XML 0 IA" — está correto?</summary>
+          <p>Sim! Nosso leitor nativo interpreta a estrutura oficial da SEFAZ (<code>nfeProc</code>, <code>infNFe</code>, <code>ICMSTot</code>, <code>IBSCBSTot</code> e <code>cteProc</code>) diretamente no seu navegador sem gastar nenhuma consulta da sua cota mensal de IA.</p>
+        </details>
+        <details class="faq">
+          <summary>O que acontece com minhas pastas se o teste de 5 dias ou o mês vencer?</summary>
+          <p>Suas pastas de clientes, CNPJs, XMLs lidos e exportações continuam 100% preservados no seu computador. Apenas as novas consultas ao motor de IA ficam pausadas até você renovar.</p>
+        </details>
+        <details class="faq">
+          <summary>Como levo minhas pastas para o computador do meu auxiliar?</summary>
+          <p>Na aba <strong>Clientes</strong>, clique em <strong>📤 Exportar Escritório (.json)</strong> e envie o arquivo ao outro computador. Lá, basta clicar em <strong>📥 Importar Escritório</strong>.</p>
+        </details>
+        <details class="faq">
+          <summary>O botão do Google não aparece na tela de entrada</summary>
+          <p>Verifique se há bloqueador de anúncios ou escudo restritivo (ex.: Brave Shields) bloqueando <code>accounts.google.com</code>, libere o site e recarregue a página.</p>
+        </details>
+      </section>
+
+      <!-- 9. GLOSSÁRIO -->
+      <section id="glosario" class="searchable">
+        <span class="sec-eyebrow">09 · Glossário Rápido</span>
+        <h2>Glossário Fiscal Brasil no FiscoIA</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Termo</th><th>Significado prático no FiscoIA Brasil</th></tr></thead>
+            <tbody>
+              <tr><td><code>Chave 44 dígitos</code></td><td>Identificador único da NF-e/NFC-e/CT-e na SEFAZ; o FiscoIA valida o dígito verificador (Módulo 11) localmente.</td></tr>
+              <tr><td><code>Fator R (28%)</code></td><td>Razão entre folha de salários + pró-labore (12 meses) e RBT12; se ≥ 28%, atividades do Anexo V tributam no Anexo III.</td></tr>
+              <tr><td><code>SPED C100</code></td><td>Registro de documentos fiscais de mercadorias na EFD-ICMS/IPI; o FiscoIA gera pré-auditoria e cruza arquivos <code>.txt</code>.</td></tr>
+              <tr><td><code>IBS / CBS</code></td><td>Novos tributos sobre o consumo da Reforma Tributária (EC 132/2023 e LC 214/2025): teste 0,1% IBS + 0,9% CBS em 2026 e entrada plena da CBS em 2027.</td></tr>
+              <tr><td><code>Proxy Zero-Logs</code></td><td>Arquitetura LGPD em que documentos trafegam criptografados para a IA sem gravação em disco ou logs de execução.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="./index.html">Início</a>
+      <a href="./agente-contador.html">Abrir Escritório Fiscal IA</a>
+      <a href="./terminos.html">Termos e Privacidade (LGPD)</a>
+      <a href="https://wa.me/5493435344597" target="_blank" rel="noopener">WhatsApp Suporte</a>
+    </div>
+    <div>© 2026 FiscoIA Brasil · Desenvolvido por <a href="https://labstudiopna.github.io/" target="_blank" rel="noopener">LABStudio.pna</a></div>
+  </footer>
+
+  <script>
+    const ROADMAP_KEY = 'fiscoia_br_roadmap_v1';
+    function applyTheme(t) {
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('fiscoia_br_theme', t);
+      const b = document.getElementById('theme-toggle');
+      if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    applyTheme(localStorage.getItem('fiscoia_br_theme') || 'light');
+
+    function loadRoadmap() {
+      const saved = JSON.parse(localStorage.getItem(ROADMAP_KEY) || '{}');
+      const checks = document.querySelectorAll('input[data-task]');
+      let done = 0;
+      checks.forEach((cb) => {
+        cb.checked = !!saved[cb.dataset.task];
+        cb.closest('.task-item')?.classList.toggle('done', cb.checked);
+        if (cb.checked) done++;
+      });
+      const total = checks.length || 1;
+      const pct = Math.round((done / total) * 100);
+      const pt = document.getElementById('prog-text');
+      const pf = document.getElementById('prog-fill');
+      const pp = document.getElementById('prog-pct');
+      if (pt) pt.textContent = `${done} / ${total}`;
+      if (pf) pf.style.width = pct + '%';
+      if (pp) pp.textContent = `${pct}% concluído`;
+    }
+
+    document.querySelectorAll('input[data-task]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const saved = JSON.parse(localStorage.getItem(ROADMAP_KEY) || '{}');
+        saved[cb.dataset.task] = cb.checked;
+        localStorage.setItem(ROADMAP_KEY, JSON.stringify(saved));
+        loadRoadmap();
+      });
+    });
+
+    function resetRoadmap() {
+      if (!confirm('Zerar o progresso do Roadmap de 5 dias?')) return;
+      localStorage.removeItem(ROADMAP_KEY);
+      loadRoadmap();
+    }
+    loadRoadmap();
+
+    function filtrarGuia(q) {
+      const term = String(q || '').toLowerCase().trim();
+      const secs = document.querySelectorAll('section.searchable');
+      let vis = 0;
+      secs.forEach((s) => {
+        const match = !term || s.textContent.toLowerCase().includes(term);
+        s.classList.toggle('hidden-search', !match);
+        if (match) vis++;
+      });
+      document.getElementById('search-empty')?.classList.toggle('hidden-search', vis > 0);
+    }
+
+    function copiarPrompt(id, btn) {
+      const txt = document.getElementById(id)?.textContent || '';
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }).catch(() => {});
+    }
+
+    function descargarPDF() {
+      if (window.html2pdf) {
+        html2pdf().set({ margin: 10, filename: 'Guia_Completo_FiscoIA_Brasil.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } }).from(document.getElementById('guide-content')).save();
+      } else {
+        window.print();
+      }
+    }
+  </script>
+  <script src="./bot-widget.js" defer></script>
+  <script src="./tracker.js" defer></script>
+</body>
+</html>
