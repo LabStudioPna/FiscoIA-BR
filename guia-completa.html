@@ -22,6 +22,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0A101C">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+// Early PWA install prompt capture & immediate Service Worker registration (iOS/iPadOS/Android/PC)
+window.__fiscoDeferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.__fiscoDeferredPrompt = e;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+}
+</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="FiscoIA BR">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -207,6 +220,8 @@
         <a href="#faq">Ajuda</a>
       </nav>
       <div class="top-actions">
+        <div data-lang-switcher></div>
+        <button type="button" class="btn btn-outline btn-sm" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" data-i18n="app_install_btn">📲 Instalar App</button>
         <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
         <button class="btn btn-outline btn-sm" onclick="descargarPDF()">📄 PDF</button>
         <a href="./agente-contador.html" class="btn btn-primary btn-sm">Abrir Agente →</a>
@@ -216,17 +231,17 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <span class="hero-eyebrow">🇧🇷 Manual Oficial · FiscoIA Brasil (RFB · SPED · NF-e · Reforma Tributária)</span>
-      <h1>Guia Completo e Roadmap para Dominar o FiscoIA Brasil do Zero</h1>
-      <p>Leia lotes de até 50 XMLs NF-e (custo zero de IA) e DANFEs PDF em R$, cruze SPED C100 / SIEG / Qive, simule Simples Nacional, Fator R e IBS/CBS e exporte direto para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.</p>
+      <span class="hero-eyebrow" data-i18n="guide_eyebrow">🇧🇷 Manual Oficial · FiscoIA Brasil (RFB · SPED · NF-e · Reforma Tributária)</span>
+      <h1 data-i18n="guide_h1">Guia Completo e Roadmap para Dominar o FiscoIA Brasil do Zero</h1>
+      <p data-i18n="guide_p">Leia lotes de até 50 XMLs NF-e (custo zero de IA) e DANFEs PDF em R$, cruze SPED C100 / SIEG / Qive, simule Simples Nacional, Fator R e IBS/CBS e exporte direto para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.</p>
       <div class="search-wrap">
         <span class="search-ico">🔍</span>
-        <input type="search" class="search-input" placeholder="Pesquisar no guia (ex.: XML, SPED C100, Fator R, IBS, CBS, Domínio, ICMS, LGPD...)" oninput="filtrarGuia(this.value)" aria-label="Pesquisar no guia">
+        <input type="search" class="search-input" data-i18n-placeholder="guide_search_ph" placeholder="Pesquisar no guia (ex.: XML, SPED C100, Fator R, IBS, CBS, Domínio, ICMS, LGPD...)" oninput="filtrarGuia(this.value)" aria-label="Pesquisar no guia">
       </div>
       <div class="hero-ctas">
-        <a href="./agente-contador.html" class="btn btn-hero-green">🚀 Abrir FiscoIA Brasil (5 dias grátis)</a>
-        <a href="#roadmap" class="btn btn-hero-ghost">🗺️ Começar Roadmap de 5 dias</a>
-        <a href="./index.html" class="btn btn-hero-ghost">← Voltar ao início</a>
+        <a href="./agente-contador.html" class="btn btn-hero-green"><span data-i18n="guide_cta1">🚀 Abrir FiscoIA Brasil (5 dias grátis)</span></a>
+        <a href="#roadmap" class="btn btn-hero-ghost"><span data-i18n="guide_cta2">🗺️ Começar Roadmap de 5 dias</span></a>
+        <a href="./index.html" class="btn btn-hero-ghost"><span data-i18n="guide_cta3">← Voltar ao início</span></a>
       </div>
     </div>
   </section>
@@ -649,6 +664,7 @@
       }
     }
   </script>
+  <script src="./i18n.js" defer></script>
   <script src="./bot-widget.js" defer></script>
   <script src="./tracker.js" defer></script>
 </body>

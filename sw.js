@@ -1,5 +1,5 @@
-/* FiscoIA Brasil PWA Service Worker v1.0 — Privacy-First LGPD (never caches webhooks/APIs/XMLs/admin) */
-const CACHE_NAME = 'fiscoia-br-static-v1.0';
+/* FiscoIA Brasil PWA Service Worker v1.1 — Privacy-First LGPD + Resilient Precache (iOS/Android/PC) */
+const CACHE_NAME = 'fiscoia-br-static-v1.1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,12 +8,14 @@ const STATIC_ASSETS = [
   './terminos.html',
   './bento.css',
   './agente.css',
+  './i18n.js',
   './bot-widget.js',
   './carpetas-clientes.js',
   './tracker.js',
   './manifest.json',
   './favicon.svg',
   './favicon.ico',
+  './favicon-180.png',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -21,7 +23,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+      .then((cache) => Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -42,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('admin-fiscoia')) return;
 
-  const isDocOrCode = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css');
+  const isDocOrCode = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json');
   if (isDocOrCode) {
     event.respondWith(
       fetch(req)
@@ -53,7 +55,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./agente-contador.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('./agente-contador.html') || caches.match('./index.html')))
     );
     return;
   }

@@ -8,6 +8,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https: blob:; connect-src 'self' blob: https://vps-6064485-x.dattaweb.com https://accounts.google.com https://open.er-api.com https://brasilapi.com.br https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src 'self' https://accounts.google.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; base-uri 'self'; object-src 'none'; manifest-src 'self'">
 <meta name="theme-color" content="#0A101C">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+// Early PWA install prompt capture & immediate Service Worker registration (iOS/iPadOS/Android/PC)
+window.__fiscoDeferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.__fiscoDeferredPrompt = e;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+}
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FiscoIA Brasil">
@@ -52,7 +65,8 @@
   <div class="onboarding-card">
     <img src="./icon-192.png" alt="FiscoIA Brasil" style="width:54px;height:54px;border-radius:14px;display:block;margin:0 auto 14px;box-shadow:0 6px 20px rgba(16,185,129,.25);">
     <div class="onboarding-title">Fisco<span style="color:var(--green)">IA</span> <span style="font-size:13px;vertical-align:middle;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.15);color:var(--green);font-weight:700;">BRASIL</span></div>
-    <div class="onboarding-sub">Escritório fiscal com IA para contadores (CRC), escritórios contábeis e BPO · RFB · SPED · NF-e XML · Reforma Tributária</div>
+    <div style="display:flex;justify-content:center;margin-bottom:10px;" data-lang-switcher></div>
+    <div class="onboarding-sub" data-i18n="onb_sub">Escritório fiscal com IA para contadores (CRC), escritórios contábeis e BPO · RFB · SPED · NF-e XML · Reforma Tributária</div>
 
     <div class="onboarding-features">
       <div class="feature-pill">⚡ XML NF-e local (0 cota IA) + 50 PDFs</div>
@@ -62,7 +76,7 @@
     </div>
 
     <div id="google-login-section" style="margin:18px 0 14px;padding:16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;text-align:center;">
-      <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:10px;">Passo 1 · Entre em 1 clique com sua conta Google (5 dias grátis sem cartão)</div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:10px;"><span data-i18n="onb_step1">Passo 1 · Entre em 1 clique com sua conta Google (5 dias grátis sem cartão)</span></div>
       <div id="google-signin-btn" style="display:flex;justify-content:center;min-height:44px;"></div>
       <div id="google-user-badge" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--green);border-radius:10px;padding:10px 12px;text-align:left;">
         <div>
@@ -86,7 +100,7 @@
     </div>
 
     <div id="clave-section">
-      <label class="key-label" for="api-key-input">Passo 2 · Sua chave pessoal do FiscoIA (preenchida sozinha ao entrar com Google)</label>
+      <label class="key-label" for="api-key-input"><span data-i18n="onb_step2">Passo 2 · Sua chave pessoal do FiscoIA (preenchida sozinha ao entrar com Google)</span></label>
       <div class="key-input-wrap">
         <input type="password" id="api-key-input" class="key-input" placeholder="FIA-XXXX-XXXX-XXXX-XXXX" oninput="clearError()" autocomplete="off">
         <button type="button" class="key-toggle" onclick="toggleKeyVisibility()" title="Mostrar / ocultar chave">👁️</button>
@@ -99,7 +113,7 @@
       <div class="key-error" id="key-error">⚠️ Verifique se você entrou com Google e se a chave (<code>FIA-XXXX-...</code>) corresponde ao seu e-mail.</div>
 
       <button class="enter-btn" id="enter-btn" onclick="tryEnter()">
-        <span id="enter-text">Validar chave e entrar →</span>
+        <span id="enter-text" data-i18n="onb_enter">Validar chave e entrar →</span>
       </button>
     </div>
 
@@ -115,43 +129,45 @@
     <img src="./icon-192.png" alt="FiscoIA Brasil" style="width:36px;height:36px;border-radius:10px;">
     <div>
       <div class="logo-text">Fisco<span style="color:var(--text)">IA</span> <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(16,185,129,.15);color:var(--green);vertical-align:middle;">BRASIL</span></div>
-      <div class="logo-sub">Escritório Fiscal RFB · SPED · NF-e</div>
+      <div class="logo-sub" data-i18n="app_sub">Escritório Fiscal RFB · SPED · NF-e</div>
     </div>
   </div>
   <div class="header-right">
     <div class="status-dot"></div>
-    <span class="status-text">Agente ativo</span>
-    <a href="./guia-completa.html" target="_blank" rel="noopener" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border-strong);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">📖 Guia</a>
+    <span class="status-text" data-i18n="app_status">Agente ativo</span>
+    <div data-lang-switcher></div>
+    <button type="button" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" title="Instalar FiscoIA Brasil no iOS, Android ou PC" style="background:rgba(16,185,129,.14);color:var(--green);border:1.5px solid rgba(16,185,129,.45);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--sans);" data-i18n="app_install_btn">📲 Instalar App</button>
+    <a href="./guia-completa.html" target="_blank" rel="noopener" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border-strong);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;" data-i18n="app_guide_btn">📖 Guia</a>
     <button id="theme-toggle" onclick="toggleTheme()" title="Alternar tema claro/escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     <div class="key-indicator" onclick="changeKey()" title="Conta, chave pessoal e cota mensal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span id="key-display">Conta FiscoIA BR</span>
     </div>
-    <button type="button" id="btn-header-pagar-brl" onclick="abrirModalPlanesBRL()" title="Ver planos em R$: R$ 197/mês ou R$ 447 / 3 meses" style="background:linear-gradient(135deg,#10B981,#059669);color:#03150E;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--sans);box-shadow:0 4px 12px rgba(16,185,129,0.28);">💳 Planos · R$ 197 · R$ 447</button>
+    <button type="button" id="btn-header-pagar-brl" onclick="abrirModalPlanesBRL()" title="Ver planos em R$: R$ 197/mês ou R$ 447 / 3 meses" style="background:linear-gradient(135deg,#10B981,#059669);color:#03150E;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--sans);box-shadow:0 4px 12px rgba(16,185,129,0.28);"><span data-i18n="app_plans_btn">💳 Planos · R$ 197 · R$ 447</span></button>
   </div>
 </header>
 
 <!-- TABS -->
 <div class="tabs">
   <button class="tab active" data-panel="chat" onclick="switchTab('chat')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Chat Fiscal IA
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span data-i18n="tab_chat">Chat Fiscal IA</span>
   </button>
   <button class="tab" data-panel="archivos" onclick="switchTab('archivos')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Notas e Lotes (XML)
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span data-i18n="tab_archivos">Notas e Lotes (XML)</span>
   </button>
   <button class="tab" data-panel="graficos" onclick="switchTab('graficos')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Gráficos
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span data-i18n="tab_graficos">Gráficos</span>
   </button>
   <button class="tab" data-panel="vencimientos" onclick="switchTab('vencimientos')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendário &amp; Simulador <span class="tab-badge" id="venc-badge">0</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-i18n="tab_vencimientos">Calendário &amp; Simulador</span> <span class="tab-badge" id="venc-badge">0</span>
   </button>
   <button class="tab" data-panel="cotizaciones" onclick="switchTab('cotizaciones'); cargarCotizaciones()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Câmbio &amp; ICMS 27 UFs
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span data-i18n="tab_cotizaciones">Câmbio &amp; ICMS 27 UFs</span>
   </button>
   <button class="tab" data-panel="clientes" onclick="switchTab('clientes'); mostrarPanelClientes()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes (CNPJ)
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="tab_clientes">Clientes (CNPJ)</span>
   </button>
   <button class="tab" data-panel="carpetas" onclick="switchTab('carpetas'); window.FiscoCarpetas && window.FiscoCarpetas.render()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Pastas CNPJ
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="vertical-align:-3px;margin-right:4px;flex-shrink:0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span data-i18n="tab_carpetas">Pastas CNPJ</span>
   </button>
 </div>
 
@@ -172,7 +188,7 @@
         <div class="msg-avatar">BR</div>
         <div class="msg-bubble">
           <div class="label">// FiscoIA Brasil · Assistente Fiscal RFB · SEFAZ · SPED</div>
-          <p style="color:var(--text);">Olá! Sou seu assistente fiscal e contábil especializado na legislação brasileira. Posso ajudar seu escritório com:</p>
+          <p style="color:var(--text);" data-i18n="chat_welcome_p">Olá! Sou seu assistente fiscal e contábil especializado na legislação brasileira. Posso ajudar seu escritório com:</p>
           <ul style="margin:10px 0 10px 20px;color:var(--text-dim);font-size:13px;line-height:1.95;">
             <li>Ler <strong>XMLs de NF-e, NFC-e e CT-e localmente (custo 0 de IA)</strong> ou analisar DANFEs PDF, NFS-e e recibos com ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, retenções (IRRF/PCC 4,65%/INSS) e <strong>IBS/CBS 2026</strong></li>
             <li>Validar <strong>Chave de Acesso de 44 dígitos (Módulo 11)</strong> e <strong>QR Codes SEFAZ</strong> localmente no navegador</li>
@@ -181,11 +197,11 @@
             <li>Exportar direto para <strong>Excel, Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie e SPED C100</strong></li>
           </ul>
           <div style="margin:14px 0 10px;display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" onclick="probarNotaExemploBR()" style="background:linear-gradient(135deg,#10B981,#14B8A6);color:#052016;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);">✨ Testar com NF-e brasileira de exemplo (1 clique)</button>
-            <button type="button" onclick="acaoRapidaEscritorio('whatsapp_das')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">💬 WhatsApp DAS / Guias</button>
-            <button type="button" onclick="acaoRapidaEscritorio('reforma_2026')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">🧾 Checklist Reforma IBS/CBS</button>
-            <button type="button" onclick="acaoRapidaEscritorio('fator_r')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">⚖️ Estratégia Fator R (28%)</button>
-            <button type="button" onclick="acaoRapidaEscritorio('defesa_rfb')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);">📝 Minuta Defesa RFB / SEFAZ</button>
+            <button type="button" onclick="probarNotaExemploBR()" style="background:linear-gradient(135deg,#10B981,#14B8A6);color:#052016;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);"><span data-i18n="chat_sample_btn">✨ Testar com NF-e brasileira de exemplo (1 clique)</span></button>
+            <button type="button" onclick="acaoRapidaEscritorio('whatsapp_das')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);"><span data-i18n="chat_qa_1">💬 WhatsApp DAS / Guias</span></button>
+            <button type="button" onclick="acaoRapidaEscritorio('reforma_2026')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);"><span data-i18n="chat_qa_2">🧾 Checklist Reforma IBS/CBS</span></button>
+            <button type="button" onclick="acaoRapidaEscritorio('fator_r')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);"><span data-i18n="chat_qa_3">⚖️ Estratégia Fator R (28%)</span></button>
+            <button type="button" onclick="acaoRapidaEscritorio('defesa_rfb')" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);"><span data-i18n="chat_qa_4">📝 Minuta Defesa RFB / SEFAZ</span></button>
           </div>
           <div class="chips">
             <span class="chip" onclick="sendChip('Como funciona o Fator R (28%) no Simples Nacional para migrar do Anexo V para o Anexo III na prática?')">Fator R 28%</span>
@@ -204,7 +220,7 @@
         <button class="remove-file" onclick="removeAttachment()">✕</button>
       </div>
       <div id="chat-cliente-activo-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:12px;">
-        <span style="color:var(--text-dim);font-weight:600;white-space:nowrap;">📁 Somar à pasta:</span>
+        <span style="color:var(--text-dim);font-weight:600;white-space:nowrap;"><span data-i18n="chat_folder_lbl">📁 Somar à pasta:</span></span>
         <select id="chat-cliente-activo-select" style="flex:1;min-width:180px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:12px;"></select>
         <button type="button" id="chat-nueva-carpeta-btn" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;">+ Pasta CNPJ</button>
         <button type="button" id="chat-ver-carpeta-btn" style="display:none;background:rgba(16,185,129,.16);color:#34D399;border:1px solid rgba(52,211,153,.4);border-radius:7px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">Abrir pasta →</button>
@@ -212,7 +228,7 @@
       <div class="input-row">
         <div class="input-attach" onclick="document.getElementById('chat-file-input').click()" title="Anexar XML NF-e (0 IA), DANFE PDF, foto de NFS-e, CSV ou Excel">📎</div>
         <input type="file" id="chat-file-input" accept=".xml,.pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,.xls" onchange="handleChatAttachment(event)">
-        <textarea class="chat-input" id="chat-input" placeholder="Consulte sobre Simples Nacional, Lucro Presumido/Real, SPED, ICMS, IBS/CBS ou anexe XML / DANFE PDF..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <textarea class="chat-input" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Consulte sobre Simples Nacional, Lucro Presumido/Real, SPED, ICMS, IBS/CBS ou anexe XML / DANFE PDF..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
         <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
       </div>
     </div>
@@ -222,8 +238,8 @@
   <div class="panel" id="panel-archivos">
     <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
       <div class="drop-icon">📄</div>
-      <div class="drop-title">Arraste XMLs NF-e/CT-e, DANFEs PDF ou planilhas Excel/CSV aqui</div>
-      <div class="drop-sub">XMLs são lidos 100% no navegador (custo 0 de IA) · PDFs/fotos até 10 MB por arquivo</div>
+      <div class="drop-title" data-i18n="drop_title">Arraste XMLs NF-e/CT-e, DANFEs PDF ou planilhas Excel/CSV aqui</div>
+      <div class="drop-sub" data-i18n="drop_sub">XMLs são lidos 100% no navegador (custo 0 de IA) · PDFs/fotos até 10 MB por arquivo</div>
       <input type="file" id="file-input" multiple accept=".xml,.pdf,.csv,.xlsx,.xls,.png,.jpg,.jpeg,.webp" onchange="handleFiles(event)">
     </div>
 
@@ -273,7 +289,7 @@
     <div style="margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
-          <div style="font-size:16px;font-weight:700;color:var(--text);">📦 Processamento em Lote (até 50 XMLs NF-e/CT-e, DANFEs PDF ou fotos)</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);" data-i18n="batch_title">📦 Processamento em Lote (até 50 XMLs NF-e/CT-e, DANFEs PDF ou fotos)</div>
           <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;"><strong>⚡ XMLs são lidos localmente sem gastar cota IA!</strong> PDFs/fotos usam o motor IA zero-logs → exporte em 1 clique para <strong>Domínio, Questor, Alterdata, Fortes, Conta Azul/Omie ou SPED C100</strong>.</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -295,7 +311,7 @@
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;">
-        <button type="button" id="btn-batch-run" onclick="procesarLoteNotas()" disabled style="background:var(--green);color:#052016;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans);">▶ Processar lote</button>
+        <button type="button" id="btn-batch-run" onclick="procesarLoteNotas()" disabled style="background:var(--green);color:#052016;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans);"><span data-i18n="batch_btn_run">▶ Processar lote</span></button>
         <button type="button" id="btn-batch-stop" onclick="detenerLoteFacturas()" style="display:none;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--sans);">⏹ Parar fila</button>
         <button type="button" onclick="limpiarLoteFacturas()" style="background:var(--surface2);color:var(--text-dim);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12px;cursor:pointer;font-family:var(--sans);">Limpar lote</button>
         <span id="batch-progress-text" style="font-size:12.5px;color:var(--teal);font-weight:600;"></span>
@@ -342,7 +358,7 @@
     <div style="margin-top:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
         <div>
-          <div style="font-size:16px;font-weight:700;color:var(--text);">🔍 Cruzamento Automático SPED Fiscal (.txt Registro C100) / SIEG / Qive (Arquivei)</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);" data-i18n="sped_title">🔍 Cruzamento Automático SPED Fiscal (.txt Registro C100) / SIEG / Qive (Arquivei)</div>
           <div style="font-size:12.5px;color:var(--text-dim);margin-top:4px;">Suba o arquivo <code>.txt</code> do SPED EFD-ICMS/IPI ou um CSV/Excel do SIEG/Qive/SEFAZ. Cruza instantaneamente contra seu lote sem gastar cota IA e aponta notas faltantes, duplicadas e diferenças de ICMS/Total.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -422,7 +438,7 @@
     <!-- SIMULADOR TRIBUTÁRIO BRASIL 2026: SIMPLES NACIONAL + FATOR R + PRESUMIDO + REAL + REFORMA IBS/CBS -->
     <div style="margin-bottom:26px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;">
       <div style="margin-bottom:14px;">
-        <div style="font-size:16px;font-weight:700;color:var(--text);">🧮 Simulador Tributário Brasil 2026 · Simples Nacional (Anexos I–V + Fator R) vs. Presumido vs. Real + Reforma IBS/CBS</div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);" data-i18n="sim_title">🧮 Simulador Tributário Brasil 2026 · Simples Nacional (Anexos I–V + Fator R) vs. Presumido vs. Real + Reforma IBS/CBS</div>
         <div style="font-size:12.5px;color:var(--text-dim);margin-top:3px;">Calcula a Alíquota Efetiva exata do Simples Nacional, testa o <strong>Fator R (28%)</strong>, compara com Lucro Presumido e Lucro Real e projeta <strong>IBS + CBS (LC 214/2025)</strong>.</div>
       </div>
 
@@ -1330,7 +1346,7 @@ async function sendMessage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email, codigoAcceso, product: 'FiscoIA-BR', modo: 'chat',
-        payload: { system: SYSTEM_PROMPT_BR, max_tokens: 2048, messages: conversationHistory }
+        payload: { system: SYSTEM_PROMPT_BR + "\n\nIDIOMA OBRIGATÓRIO DA RESPOSTA: " + ((window.FiscoI18n && window.FiscoI18n.getAIDirective()) || "Responda em português do Brasil."), max_tokens: 2048, messages: conversationHistory }
       })
     });
     const data = await resp.json();
@@ -2565,6 +2581,7 @@ window.iniciarPagoBRL = async function (ev, triggerBtn, planTipo = 'trimestral_4
 })();
 </script>
 <script src="./carpetas-clientes.js" defer></script>
+<script src="./i18n.js" defer></script>
 <script src="./bot-widget.js" defer></script>
 <script src="./tracker.js" defer></script>
   <footer style="text-align:center;padding:12px 16px 22px;font-size:12.5px;opacity:.75;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">

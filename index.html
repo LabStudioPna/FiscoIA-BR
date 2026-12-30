@@ -26,6 +26,19 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0A101C">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+// Early PWA install prompt capture & immediate Service Worker registration (iOS/iPadOS/Android/PC)
+window.__fiscoDeferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  window.__fiscoDeferredPrompt = e;
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+}
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FiscoIA Brasil">
@@ -184,16 +197,17 @@
       <div class="logo-name">Fisco<em>IA</em> <span style="font-size:11px;font-weight:800;color:#34D399;vertical-align:middle;margin-left:3px;">BR</span></div>
     </a>
     <ul class="nav-links">
-      <li><a href="#features">Ferramentas</a></li>
-      <li><a href="#ahorro">Calculadora</a></li>
-      <li><a href="#privacidad">LGPD</a></li>
-      <li><a href="#pricing">Planos (R$)</a></li>
-      <li><a href="./guia-completa.html">Guia Completo</a></li>
+      <li><a href="#features" data-i18n="nav_features">Ferramentas</a></li>
+      <li><a href="#ahorro" data-i18n="nav_calc">Calculadora</a></li>
+      <li><a href="#privacidad" data-i18n="nav_lgpd">LGPD</a></li>
+      <li><a href="#pricing" data-i18n="nav_pricing">Planos (R$)</a></li>
+      <li><a href="./guia-completa.html" data-i18n="nav_guide">Guia Completo</a></li>
     </ul>
     <div class="nav-actions">
-      <button type="button" class="btn-install-nav" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" title="Instalar FiscoIA Brasil como App">📲 App</button>
+      <div data-lang-switcher></div>
+      <button type="button" class="btn-install-nav" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" title="Instalar FiscoIA Brasil como App" data-i18n="nav_install">📲 Instalar App</button>
       <a href="./agente-contador.html" class="nav-cta" id="nav-cta-desktop">
-        <span>Abrir Agente</span>
+        <span data-i18n="nav_open_agent">Abrir Agente</span>
         <span class="arr">→</span>
       </a>
     </div>
@@ -204,6 +218,7 @@
 </nav>
 
 <div class="mobile-menu" id="mobile-menu">
+  <div style="padding:4px 0 8px;display:flex;justify-content:center;" data-lang-switcher></div>
   <a href="#features" onclick="closeMobileMenu()">Ferramentas RFB / SPED</a>
   <a href="#ahorro" onclick="closeMobileMenu()">Calculadora de horas</a>
   <a href="#privacidad" onclick="closeMobileMenu()">Privacidade LGPD</a>
@@ -220,34 +235,32 @@
   <div class="container">
     <div class="hero-top">
       <div class="hero-chip">
-        <span class="hero-chip-badge">🇧🇷 BRASIL</span>
-        <span>NF-e XML · SPED · Simples Nacional · Fator R · Reforma Tributária IBS/CBS</span>
+        <span class="hero-chip-badge">🇧🇷 <span data-i18n="hero_badge">BRASIL</span></span>
+        <span data-i18n="hero_chip_text">NF-e XML · SPED · Simples Nacional · Fator R · Reforma Tributária IBS/CBS</span>
       </div>
-      <h1>Feche o fiscal do seu escritório em <span class="grad-accent">minutos</span>, não em madrugadas.</h1>
-      <p class="hero-lead">
-        Arraste até <strong>50 XMLs NF-e (custo 0 de IA), DANFEs PDF ou NFS-e</strong>, cruze com <strong>SPED / SIEG / Qive</strong>, simule <strong>Simples, Presumido, Real e IBS/CBS</strong> e exporte direto para <strong>Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie</strong>.
-      </p>
+      <h1 data-i18n-html="hero_h1">Feche o fiscal do seu escritório em <span class="grad-accent">minutos</span>, não em madrugadas.</h1>
+      <p class="hero-lead" data-i18n-html="hero_lead">Arraste até <strong>50 XMLs NF-e (custo 0 de IA), DANFEs PDF ou NFS-e</strong>, cruze com <strong>SPED / SIEG / Qive</strong>, simule <strong>Simples, Presumido, Real e IBS/CBS</strong> e exporte direto para <strong>Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie</strong>.</p>
       <div class="hero-cta">
         <a href="./agente-contador.html" class="btn btn-primary">
-          <span>Testar 5 dias grátis</span>
+          <span data-i18n="hero_cta_primary">Testar 5 dias grátis</span>
           <span class="arr">→</span>
         </a>
         <a href="#ahorro" class="btn btn-glass">
-          <span>Calcular horas economizadas</span>
+          <span data-i18n="hero_cta_secondary">Calcular horas economizadas</span>
         </a>
       </div>
       <div class="hero-trust-row">
         <span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          50 consultas grátis + XML ilimitado sem cartão
+          <span data-i18n="hero_trust_1">50 consultas grátis + XML ilimitado sem cartão</span>
         </span>
         <span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          ICMS 27 UFs · PIS/COFINS · ISS · IBS/CBS 2026
+          <span data-i18n="hero_trust_2">ICMS 27 UFs · PIS/COFINS · ISS · IBS/CBS 2026</span>
         </span>
         <span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          LGPD zero-logs · Sem Certificado A1/A3
+          <span data-i18n="hero_trust_3">LGPD zero-logs · Sem Certificado A1/A3</span>
         </span>
       </div>
     </div>
@@ -260,7 +273,7 @@
             <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="stage-url"><span class="lock-dot"></span>fiscoia-br · agente-contador.html</div>
             <button type="button" class="btn-sim" id="btn-sim-lote">
-              <span>▶ Simular lote (32 notas)</span>
+              <span data-i18n="stage_sim_btn">▶ Simular lote (32 notas)</span>
             </button>
           </div>
 
@@ -268,7 +281,7 @@
             <!-- LEFT: LIVE SCANNING BRAZILIAN NF-E / DANFE -->
             <div class="scanner-pane">
               <div class="scanner-label">
-                <span>Leitura em tempo real</span>
+                <span data-i18n="stage_scan_label">Leitura em tempo real</span>
                 <span class="live-pill">Chave 44d OK</span>
               </div>
 
@@ -308,9 +321,9 @@
               <div class="ws-controls">
                 <div class="seg-tabs" role="tablist" aria-label="Módulos interativos do FiscoIA Brasil">
                   <div class="seg-slider" id="seg-slider" aria-hidden="true"></div>
-                  <button type="button" class="ws-tab active" role="tab" aria-selected="true" data-idx="0" data-tab="lote">Lote NF-e (32)</button>
-                  <button type="button" class="ws-tab" role="tab" aria-selected="false" data-idx="1" data-tab="sped">Cruzar SPED</button>
-                  <button type="button" class="ws-tab" role="tab" aria-selected="false" data-idx="2" data-tab="sim">Simples / RT</button>
+                  <button type="button" class="ws-tab active" role="tab" aria-selected="true" data-idx="0" data-tab="lote" data-i18n="stage_tab_lote">Lote NF-e (32)</button>
+                  <button type="button" class="ws-tab" role="tab" aria-selected="false" data-idx="1" data-tab="sped" data-i18n="stage_tab_sped">Cruzar SPED</button>
+                  <button type="button" class="ws-tab" role="tab" aria-selected="false" data-idx="2" data-tab="sim" data-i18n="stage_tab_sim">Simples / RT</button>
                 </div>
                 <span class="mono" id="sim-status" style="font-size:11.5px;color:#34D399">Pronto · 32 notas prontas para apuração</span>
               </div>
@@ -575,24 +588,24 @@
 <section id="ahorro" class="band">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Simulador ao vivo</span>
-      <h2>Mova o controle e veja quantas horas seu escritório economiza por mês</h2>
-      <p>Calculado sobre o volume real de notas fiscais (NF-e, NFS-e, CT-e) conferidas no fechamento fiscal mensal no Brasil.</p>
+      <span class="eyebrow" data-i18n="calc_eyebrow">Simulador ao vivo</span>
+      <h2 data-i18n="calc_h2">Mova o controle e veja quantas horas seu escritório economiza por mês</h2>
+      <p data-i18n="calc_sub">Calculado sobre o volume real de notas fiscais (NF-e, NFS-e, CT-e) conferidas no fechamento fiscal mensal no Brasil.</p>
     </div>
 
     <div class="calc-card reveal">
       <div>
-        <h3 style="font-family:var(--display);font-size:21px;color:#fff;margin-bottom:6px">Quantas notas fiscais você confere por mês?</h3>
-        <p style="font-size:14px;color:var(--mid)">Escolha o porte do seu escritório ou ajuste o volume para estimar o ganho no fechamento do DAS, SPED e DCTFWeb.</p>
+        <h3 style="font-family:var(--display);font-size:21px;color:#fff;margin-bottom:6px" data-i18n="calc_q">Quantas notas fiscais você confere por mês?</h3>
+        <p style="font-size:14px;color:var(--mid)" data-i18n="calc_q_sub">Escolha o porte do seu escritório ou ajuste o volume para estimar o ganho no fechamento do DAS, SPED e DCTFWeb.</p>
 
         <div class="calc-presets" role="group" aria-label="Portes de escritório contábil">
-          <button type="button" class="preset-btn" data-val="120">Contador autônomo (120)</button>
-          <button type="button" class="preset-btn active" data-val="450">Escritório médio (450)</button>
-          <button type="button" class="preset-btn" data-val="1000">Escritório grande (1.000)</button>
+          <button type="button" class="preset-btn" data-val="120" data-i18n="calc_preset_1">Contador autônomo (120)</button>
+          <button type="button" class="preset-btn active" data-val="450" data-i18n="calc_preset_2">Escritório médio (450)</button>
+          <button type="button" class="preset-btn" data-val="1000" data-i18n="calc_preset_3">Escritório grande (1.000)</button>
         </div>
 
         <div class="range-head">
-          <span>Notas fiscais mensais</span>
+          <span data-i18n="calc_label_notes">Notas fiscais mensais</span>
           <strong id="calc-facturas-lbl">450</strong>
         </div>
         <input type="range" id="calc-range" class="fisco-range" min="30" max="1500" step="10" value="450" aria-label="Quantidade de notas fiscais mensais">
@@ -603,7 +616,7 @@
 
       <div class="calc-results">
         <div class="calc-metric highlight">
-          <small>Tempo que você recupera todo mês</small>
+          <small data-i18n="calc_saved_lbl">Tempo que você recupera todo mês</small>
           <b id="calc-saved-hrs">28,4 horas</b>
           <p id="calc-saved-days">Equivale a ~3,5 dias úteis inteiros livres para contabilidade consultiva e novos clientes.</p>
           <div class="calc-bars">
@@ -620,12 +633,12 @@
           </div>
         </div>
         <div class="calc-metric">
-          <small>Conferência manual</small>
+          <small data-i18n="calc_manual_lbl">Conferência manual</small>
           <b id="calc-manual-big">31,5 h</b>
           <p>~4,2 min por nota entre digitação, CFOP/CST, ICMS e retenções</p>
         </div>
         <div class="calc-metric">
-          <small>Com lotes FiscoIA BR</small>
+          <small data-i18n="calc_fisco_lbl">Com lotes FiscoIA BR</small>
           <b style="color:#60A5FA" id="calc-fisco-big">3,1 h</b>
           <p>XML local instantâneo + fila de 50 PDFs + exportação pro ERP</p>
         </div>
@@ -638,9 +651,9 @@
 <section id="features" class="band band-glass">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Suíte Contábil Brasil</span>
-      <h2>Tudo o que trava seu fechamento mensal, automatizado em um só lugar</h2>
-      <p>Você não precisa abandonar Domínio, Questor, Alterdata, Fortes, Conta Azul ou Omie: o FiscoIA Brasil faz o trabalho pesado antes e entrega os arquivos prontos para importar.</p>
+      <span class="eyebrow" data-i18n="feat_eyebrow">Suíte Contábil Brasil</span>
+      <h2 data-i18n="feat_h2">Tudo o que trava seu fechamento mensal, automatizado em um só lugar</h2>
+      <p data-i18n="feat_sub">Você não precisa abandonar Domínio, Questor, Alterdata, Fortes, Conta Azul ou Omie: o FiscoIA Brasil faz o trabalho pesado antes e entrega os arquivos prontos para importar.</p>
     </div>
 
     <div class="bento-showcase">
@@ -649,8 +662,8 @@
           <div class="fcard-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
           </div>
-          <h3>Lote de até 50 notas: XML (0 cota IA), DANFE PDF e Fotos</h3>
-          <p>Arraste XMLs de NF-e/NFC-e/CT-e (extração 100% local instantânea sem gastar consulta IA) ou PDFs/fotos de NFS-e e recibos. Extrai CNPJ, Chave 44 dígitos, CFOP, NCM, CST/CSOSN, ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, IRRF, PCC 4,65% e IBS/CBS.</p>
+          <h3 data-i18n="f1_h3">Lote de até 50 notas: XML (0 cota IA), DANFE PDF e Fotos</h3>
+          <p data-i18n="f1_p">Arraste XMLs de NF-e/NFC-e/CT-e (extração 100% local instantânea sem gastar consulta IA) ou PDFs/fotos de NFS-e e recibos. Extrai CNPJ, Chave 44 dígitos, CFOP, NCM, CST/CSOSN, ICMS, ICMS-ST, IPI, PIS/COFINS, ISS, IRRF, PCC 4,65% e IBS/CBS.</p>
         </div>
         <div class="mini-queue">
           <div class="mq-item"><span>Lote_Cliente_SP (32 XMLs + PDFs)</span><span class="status-chip ok">100% extraído</span></div>
@@ -670,8 +683,8 @@
           <div class="fcard-icon blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
           </div>
-          <h3>Validador Chave 44d + QR SEFAZ + CNPJ</h3>
-          <p>Valida o dígito verificador (Módulo 11) da Chave de Acesso de 44 dígitos, lê QR Codes de NFC-e/NF-e localmente no navegador e consulta CNPJs na hora via BrasilAPI.</p>
+          <h3 data-i18n="f2_h3">Validador Chave 44d + QR SEFAZ + CNPJ</h3>
+          <p data-i18n="f2_p">Valida o dígito verificador (Módulo 11) da Chave de Acesso de 44 dígitos, lê QR Codes de NFC-e/NF-e localmente no navegador e consulta CNPJs na hora via BrasilAPI.</p>
         </div>
         <div class="mini-chips">
           <span class="mini-chip" style="color:#34D399;border-color:rgba(52,211,153,.35)">✓ Chave 44d DV</span>
@@ -684,8 +697,8 @@
           <div class="fcard-icon blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>Pastas por Cliente (CNPJ) + Semáforo RBT12</h3>
-          <p>Cada nota analisada entra sem duplicidade na pasta mensal (`YYYY-MM`) e trimestral (`Q1–Q4`) do cliente, monitorando automaticamente o teto do <strong>MEI (R$ 81k)</strong>, o <strong>sublimite Simples (R$ 3,6M)</strong> e o <strong>teto (R$ 4,8M)</strong> com exportação ZIP.</p>
+          <h3 data-i18n="f3_h3">Pastas por Cliente (CNPJ) + Semáforo RBT12</h3>
+          <p data-i18n="f3_p">Cada nota analisada entra sem duplicidade na pasta mensal (YYYY-MM) e trimestral (Q1–Q4) do cliente, monitorando automaticamente o teto do MEI (R$ 81k), sublimite Simples (R$ 3,6M) e teto (R$ 4,8M) com exportação ZIP.</p>
         </div>
         <div class="mini-chips">
           <span class="mini-chip">Pastas YYYY-MM &amp; Q1–Q4</span>
@@ -699,8 +712,8 @@
           <div class="fcard-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           </div>
-          <h3>Simulador Simples, Fator R, Presumido, Real &amp; IBS/CBS</h3>
-          <p>Calcula na hora a Alíquota Efetiva dos <strong>Anexos I a V</strong>, testa o <strong>Fator R (28%)</strong> para economizar no Anexo III, compara com Lucro Presumido e Lucro Real e projeta a transição da <strong>Reforma Tributária (LC 214/2025)</strong>.</p>
+          <h3 data-i18n="f4_h3">Simulador Simples, Fator R, Presumido, Real &amp; IBS/CBS</h3>
+          <p data-i18n="f4_p">Calcula na hora a Alíquota Efetiva dos Anexos I a V, testa o Fator R (28%) para economizar no Anexo III, compara com Lucro Presumido e Lucro Real e projeta a Reforma Tributária (LC 214/2025).</p>
         </div>
         <div class="mini-chips">
           <span class="mini-chip">Fator R 28%</span>
@@ -714,8 +727,8 @@
           <div class="fcard-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           </div>
-          <h3>Cruzamento SPED / SIEG / Qive + Atalhos de Escritório</h3>
-          <p>Suba um arquivo <code>.txt</code> do SPED EFD-ICMS/IPI (Registro C100) ou CSV/Excel do SIEG/Qive (Arquivei) para cruzar contra seu lote sem gastar IA. Use atalhos de 1 clique para avisos de DAS/guia no WhatsApp e impugnações RFB/SEFAZ.</p>
+          <h3 data-i18n="f5_h3">Cruzamento SPED / SIEG / Qive + Atalhos de Escritório</h3>
+          <p data-i18n="f5_p">Suba um arquivo .txt do SPED EFD-ICMS/IPI (Registro C100) ou CSV/Excel do SIEG/Qive (Arquivei) para cruzar contra seu lote sem gastar IA. Use atalhos de 1 clique para avisos de DAS/guia no WhatsApp e impugnações RFB/SEFAZ.</p>
         </div>
         <div class="mini-chips">
           <span class="mini-chip">SPED C100 / SIEG</span>
@@ -729,8 +742,8 @@
           <div class="fcard-icon blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="22" height="22"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           </div>
-          <h3>Tabela ICMS 27 Estados + Câmbio BRL + App PWA</h3>
-          <p>Alíquotas internas 2026 dos 26 Estados + DF (com FCP), matriz interestadual (4%/7%/12%), calculadora de DIFAL, tabela de retenções (IRRF, PCC 4,65%, INSS, ISS), conversão cambial BRL e backup JSON Multi-PC.</p>
+          <h3 data-i18n="f6_h3">Tabela ICMS 27 Estados + Câmbio BRL + App PWA</h3>
+          <p data-i18n="f6_p">Alíquotas internas 2026 dos 26 Estados + DF (com FCP), matriz interestadual (4%/7%/12%), calculadora de DIFAL, retenções (IRRF, PCC 4,65%, INSS, ISS), conversão cambial BRL e App instalável em iOS, Android e PC.</p>
         </div>
         <div class="mini-chips">
           <span class="mini-chip">ICMS 27 UFs + DIFAL</span>
@@ -746,27 +759,27 @@
 <section class="band">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Zero fricção</span>
-      <h2>Do zero à sua primeira apuração conferida em 2 minutos</h2>
-      <p>Funciona direto no navegador em PC, Mac, tablet ou celular sem instalar nada nem subir certificado digital.</p>
+      <span class="eyebrow" data-i18n="pipe_eyebrow">Zero fricção</span>
+      <h2 data-i18n="pipe_h2">Do zero à sua primeira apuração conferida em 2 minutos</h2>
+      <p data-i18n="pipe_sub">Funciona direto no navegador em PC, Mac, iPhone, iPad ou Android sem instalar programas pesados.</p>
     </div>
 
     <div class="pipe-grid">
       <div class="pipe-line" aria-hidden="true"><div class="pipe-pulse"></div></div>
       <div class="pipe-card reveal">
         <div class="pipe-num">01</div>
-        <h3>Entre com seu Google</h3>
-        <p>Um clique com sua conta Google ativa 5 dias grátis (50 consultas IA + XML ilimitado) e gera sua chave nominal. Sem cartão nem API key.</p>
+        <h3 data-i18n="p1_h3">Entre com seu Google</h3>
+        <p data-i18n="p1_p">Um clique com sua conta Google ativa 5 dias grátis (50 consultas IA + XML ilimitado) e gera sua chave nominal. Sem cartão nem API key.</p>
       </div>
       <div class="pipe-card reveal reveal-d1">
         <div class="pipe-num">02</div>
-        <h3>Suba XMLs, PDFs ou teste em 1 clique</h3>
-        <p>Arraste até 50 XMLs NF-e ou DANFEs PDF, importe um SPED C100/SIEG ou clique em "Testar com NF-e brasileira de exemplo".</p>
+        <h3 data-i18n="p2_h3">Suba XMLs, PDFs ou teste em 1 clique</h3>
+        <p data-i18n="p2_p">Arraste até 50 XMLs NF-e ou DANFEs PDF, importe um SPED C100/SIEG ou clique em "Testar com NF-e brasileira de exemplo".</p>
       </div>
       <div class="pipe-card reveal reveal-d2">
         <div class="pipe-num">03</div>
-        <h3>Exporte para o seu sistema</h3>
-        <p>Baixe a pasta do mês em Excel (.xlsx) ou ZIP com arquivos prontos para Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie e SPED.</p>
+        <h3 data-i18n="p3_h3">Exporte para o seu sistema</h3>
+        <p data-i18n="p3_p">Baixe a pasta do mês em Excel (.xlsx) ou ZIP com arquivos prontos para Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie e SPED.</p>
       </div>
     </div>
   </div>
@@ -776,9 +789,9 @@
 <section id="privacidad" class="band band-glass">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Sigilo contábil e LGPD</span>
-      <h2>As notas dos seus clientes nunca ficam gravadas nos nossos servidores</h2>
-      <p>Arquitetura zero-logs pensada para proteger o sigilo profissional dos contadores (CRC) em conformidade com a LGPD (Lei nº 13.709/2018).</p>
+      <span class="eyebrow" data-i18n="priv_eyebrow">Sigilo contábil e LGPD</span>
+      <h2 data-i18n="priv_h2">As notas dos seus clientes nunca ficam gravadas nos nossos servidores</h2>
+      <p data-i18n="priv_sub">Arquitetura zero-logs pensada para proteger o sigilo profissional dos contadores (CRC) em conformidade com a LGPD (Lei nº 13.709/2018).</p>
     </div>
 
     <div class="shield-grid">
@@ -849,17 +862,17 @@
 <section id="pricing" class="band">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Transparente · Pagamento em Reais (Pix / Cartão)</span>
-      <h2>Comece grátis. Assine só se realmente economizar suas horas.</h2>
-      <p>Sem fidelidade, sem multa e sem taxa de implantação. Muito mais acessível que automações empresariais de R$ 1.800+/mês.</p>
+      <span class="eyebrow" data-i18n="price_eyebrow">Transparente · Pagamento em Reais (Pix / Cartão)</span>
+      <h2 data-i18n="price_h2">Comece grátis. Assine só se realmente economizar suas horas.</h2>
+      <p data-i18n="price_sub">Sem fidelidade, sem multa e sem taxa de implantação. Muito mais acessível que automações empresariais de R$ 1.800+/mês.</p>
     </div>
 
     <div class="pgrid">
       <div class="plan reveal">
         <div class="plan-top">
-          <h3>Teste Grátis</h3>
+          <h3 data-i18n="plan1_name">Teste Grátis</h3>
         </div>
-        <div class="price">5 dias</div>
+        <div class="price" data-i18n="plan1_price">5 dias</div>
         <div class="period">Até 50 consultas IA + XML ilimitado · Sem cartão</div>
         <ul>
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>Acesso completo aos 7 módulos Brasil</li>
@@ -869,7 +882,7 @@
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>Motor Claude Haiku 4.5 incluído sem configurar API</li>
         </ul>
         <a href="./agente-contador.html" class="btn btn-glass">
-          <span>Ativar teste grátis</span>
+          <span data-i18n="plan1_cta">Ativar teste grátis</span>
           <span class="arr">→</span>
         </a>
         <div class="plan-note">Ativação em 10 segundos com Google</div>
@@ -877,7 +890,7 @@
 
       <div class="plan reveal reveal-d1">
         <div class="plan-top">
-          <h3>Plano Mensal Pro</h3>
+          <h3 data-i18n="plan2_name">Plano Mensal Pro</h3>
         </div>
         <div class="price">R$ 197<small>/mês</small></div>
         <div class="period">Flexível mês a mês · Pix ou Cartão em reais</div>
@@ -889,7 +902,7 @@
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>Sem fidelidade: pausa no dia 31 se não renovar</li>
         </ul>
         <a href="./agente-contador.html" class="btn btn-glass">
-          <span>Testar 5 dias grátis</span>
+          <span data-i18n="plan2_cta">Testar 5 dias grátis</span>
           <span class="arr">→</span>
         </a>
         <div class="plan-note">Ideal para contadores autônomos e BPO</div>
@@ -897,8 +910,8 @@
 
       <div class="plan feat reveal reveal-d2">
         <div class="plan-top">
-          <h3>Plano Trimestral Escritório</h3>
-          <span class="plan-tag">Economize R$ 144</span>
+          <h3 data-i18n="plan3_name">Plano Trimestral Escritório</h3>
+          <span class="plan-tag" data-i18n="plan3_tag">Economize R$ 144</span>
         </div>
         <div class="price">R$ 447<small>/3 meses</small></div>
         <div class="period"><strong>Apenas R$ 149/mês</strong> · Cobre fechamento mensal + IRPJ/CSLL trimestral</div>
@@ -910,7 +923,7 @@
           <li><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></span>Ativação rápida via Pix ou Cartão sem fidelidade</li>
         </ul>
         <a href="./agente-contador.html" class="btn btn-primary">
-          <span>Começar 5 dias grátis →</span>
+          <span data-i18n="plan3_cta">Começar 5 dias grátis →</span>
         </a>
         <div class="plan-note">A escolha favorita de escritórios contábeis · Sem fidelidade</div>
       </div>
@@ -922,8 +935,8 @@
 <section id="faq" class="band band-glass">
   <div class="container">
     <div class="sec-head reveal">
-      <span class="eyebrow">Perguntas frequentes</span>
-      <h2>Tudo esclarecido antes de começar</h2>
+      <span class="eyebrow" data-i18n="faq_eyebrow">Perguntas frequentes</span>
+      <h2 data-i18n="faq_h2">Tudo esclarecido antes de começar</h2>
     </div>
 
     <div class="faq-wrap">
@@ -974,15 +987,15 @@
 <section id="contacto" class="band">
   <div class="container contact-split">
     <div class="cta-panel reveal">
-      <span class="eyebrow">Comece hoje</span>
-      <h2>Teste com uma NF-e brasileira em menos de 1 minuto</h2>
+      <span class="eyebrow" data-i18n="contact_eyebrow">Comece hoje</span>
+      <h2 data-i18n="contact_h2">Teste com uma NF-e brasileira em menos de 1 minuto</h2>
       <p>Entre com Google, clique em "Testar com NF-e brasileira de exemplo", arraste XMLs reais da sua pasta ou simule o Fator R de um cliente agora mesmo.</p>
       <div class="hero-cta" style="justify-content:flex-start;margin-bottom:0">
         <a href="./agente-contador.html" class="btn btn-primary">
-          <span>Abrir FiscoIA Brasil grátis</span>
+          <span data-i18n="contact_cta">Abrir FiscoIA Brasil grátis</span>
           <span class="arr">→</span>
         </a>
-        <a href="./guia-completa.html" class="btn btn-glass">Ver guia passo a passo</a>
+        <a href="./guia-completa.html" class="btn btn-glass"><span data-i18n="contact_guide">Ver guia passo a passo</span></a>
       </div>
 
       <div class="direct-channels">
@@ -1004,7 +1017,7 @@
     </div>
 
     <div class="form-box reveal reveal-d1">
-      <h3>Fale conosco ou agende uma demo para seu escritório</h3>
+      <h3 data-i18n="contact_form_h3">Fale conosco ou agende uma demo para seu escritório</h3>
       <p>Deixe seus dados e respondemos em menos de 24 horas úteis.</p>
       <form class="cform" id="contactForm" action="https://formspree.io/f/mbgywebq" method="POST">
         <input type="hidden" name="origen" value="FiscoIA-BR">
@@ -1021,7 +1034,7 @@
           <textarea id="c-message" name="message" required placeholder="Conte qual sistema você usa hoje (Domínio, Questor, Alterdata, Fortes, Conta Azul, Omie) e quantos clientes atende..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary" id="cform-submit" style="width:100%">
-          <span>Enviar mensagem</span>
+          <span data-i18n="contact_send">Enviar mensagem</span>
           <span class="arr">→</span>
         </button>
         <div class="cform-status" id="cform-status" role="status" aria-live="polite"></div>
@@ -1069,7 +1082,7 @@
 <!-- MOBILE FLOATING CTA BAR -->
 <div class="mobile-sticky-cta" id="mobile-sticky-cta" aria-label="Acesso rápido mobile">
   <span><strong>FiscoIA Brasil</strong>5 dias · 50 consultas grátis</span>
-  <a href="./agente-contador.html" class="btn btn-primary">Testar →</a>
+  <a href="./agente-contador.html" class="btn btn-primary" data-i18n="mob_cta_btn">Testar →</a>
 </div>
 
 <script src="./tracker.js" defer></script>
@@ -1283,6 +1296,7 @@ if (contactForm) {
   });
 }
 </script>
+<script src="./i18n.js" defer></script>
 <script src="./bot-widget.js" defer></script>
 </body>
 </html>
