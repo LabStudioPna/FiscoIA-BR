@@ -6,14 +6,22 @@
   "start_url": "./agente-contador.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#070C17",
-  "theme_color": "#0A101C",
+  "theme_color": "#00682A",
   "lang": "pt-BR",
   "dir": "ltr",
   "prefer_related_applications": false,
-  "categories": ["business", "finance", "productivity"],
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./favicon-48.png",
@@ -72,13 +80,25 @@
       "name": "Abrir Escritório Fiscal IA",
       "short_name": "Agente BR",
       "url": "./agente-contador.html",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Guia Completo Brasil",
       "short_name": "Guia BR",
       "url": "./guia-completa.html",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
