@@ -1,5 +1,5 @@
 /* FiscoIA Brasil PWA Service Worker v1.1 — Privacy-First LGPD + Resilient Precache (iOS/Android/PC) */
-const CACHE_NAME = 'fiscoia-br-mp-v8';
+const CACHE_NAME = 'fiscoia-br-mp-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',

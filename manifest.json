@@ -1,22 +1,14 @@
 {
-  "id": "./",
-  "name": "FiscoIA Brasil — Escritório Fiscal com IA (RFB · SPED · NF-e)",
+  "name": "FiscoIA Brasil — Escritório Fiscal com IA",
   "short_name": "FiscoIA BR",
-  "description": "Processe lotes de até 50 notas fiscais (XML NF-e local 0 IA, DANFE PDF ou fotos) em R$, valide Chave 44 dígitos/QR SEFAZ, simule Simples Nacional, Fator R e IBS/CBS e exporte para Domínio, Questor, Alterdata, Fortes, Conta Azul e Omie.",
+  "description": "Processe lotes de 50 notas fiscais XML NF-e, valide Chave/QR SEFAZ, simule Simples Nacional e exporte para SPED.",
   "start_url": "./agente-contador.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
-  ],
   "orientation": "any",
   "background_color": "#070C17",
   "theme_color": "#00682A",
   "lang": "pt-BR",
-  "dir": "ltr",
-  "prefer_related_applications": false,
   "categories": [
     "business",
     "finance",
@@ -24,79 +16,38 @@
   ],
   "icons": [
     {
-      "src": "./favicon-48.png",
-      "sizes": "48x48",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./favicon-96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./favicon-180.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "./og-image.png",
-      "sizes": "1200x630",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "FiscoIA Brasil — Escritório Fiscal com IA para Contadores"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Abrir Escritório Fiscal IA",
+      "name": "Abrir Escritório Fiscal",
       "short_name": "Agente BR",
       "url": "./agente-contador.html",
       "icons": [
         {
-          "src": "./icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icon-192.png",
+          "sizes": "192x192"
         }
       ]
     },
     {
-      "name": "Guia Completo Brasil",
-      "short_name": "Guia BR",
+      "name": "Guia Completo",
+      "short_name": "Guia",
       "url": "./guia-completa.html",
       "icons": [
         {
-          "src": "./icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "src": "icon-192.png",
+          "sizes": "192x192"
         }
       ]
     }
