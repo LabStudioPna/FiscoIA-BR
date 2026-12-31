@@ -221,9 +221,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       </nav>
       <div class="top-actions">
         <div data-lang-switcher></div>
-        <button type="button" class="btn btn-outline btn-sm" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" data-i18n="app_install_btn">📲 Instalar App</button>
+        <button type="button" class="btn btn-outline btn-sm" data-pwa-install onclick="window.FiscoPWA && window.FiscoPWA.install()" style="display:inline-flex;align-items:center;gap:5px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="M12 7v7m0 0-3-3m3 3 3-3M9 18h6"/></svg><span data-i18n="app_install_btn">Instalar App</span></button>
         <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
-        <button class="btn btn-outline btn-sm" onclick="descargarPDF()">📄 PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="descargarPDF()" style="display:inline-flex;align-items:center;gap:5px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="currentColor" fill-opacity="0.14"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>PDF</span></button>
         <a href="./agente-contador.html" class="btn btn-primary btn-sm">Abrir Agente →</a>
       </div>
     </div>

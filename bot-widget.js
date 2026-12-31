@@ -270,7 +270,7 @@
       headSub: '● Online agora · Resposta na hora',
       placeholder: 'Digite sua dúvida fiscal ou técnica...',
       send: 'Enviar',
-      installBtn: '📲 Instalar como App',
+      installBtn: 'Instalar como App',
       humanBtn: 'Suporte humano →',
       typing: 'Escrevendo resposta...',
       welcome: isAgente
@@ -286,7 +286,7 @@
       headSub: '● Online now · Instant answer',
       placeholder: 'Type your Brazil tax or product question...',
       send: 'Send',
-      installBtn: '📲 Install as App',
+      installBtn: 'Install as App',
       humanBtn: 'Human support →',
       typing: 'Writing answer...',
       welcome: isAgente
@@ -302,7 +302,7 @@
       headSub: '● En línea ahora · Respuesta al instante',
       placeholder: 'Escribe tu duda fiscal de Brasil o técnica...',
       send: 'Enviar',
-      installBtn: '📲 Instalar como App',
+      installBtn: 'Instalar como App',
       humanBtn: 'Soporte humano →',
       typing: 'Escribiendo respuesta...',
       welcome: isAgente
@@ -340,7 +340,7 @@
       <button type="submit" id="fia-bot-send"></button>
     </form>
     <div class="fia-bot-foot">
-      <button type="button" id="fia-bot-pwa-btn"></button>
+      <button type="button" id="fia-bot-pwa-btn" style="display:inline-flex;align-items:center;gap:5px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="M12 7v7m0 0-3-3m3 3 3-3M9 18h6"/></svg><span id="fia-bot-pwa-label"></span></button>
       <a href="${WA_LINK}" target="_blank" rel="noopener" id="fia-bot-human"></a>
     </div>
   `;
@@ -379,7 +379,7 @@
     panel.querySelector('#fia-head-sub').textContent = c.headSub;
     inputEl.placeholder = c.placeholder;
     sendBtn.textContent = c.send;
-    panel.querySelector('#fia-bot-pwa-btn').textContent = c.installBtn;
+    panel.querySelector('#fia-bot-pwa-label').textContent = c.installBtn;
     panel.querySelector('#fia-bot-human').textContent = c.humanBtn;
 
     if (history.length === 0) {
